@@ -1,0 +1,11 @@
+{
+  "display_name": "角色卡抽卡",
+  "loading_order": 100,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "author": "1066952783-coder",
+  "version": "8.3.75",
+  "homePage": "https://github.com/1066952783-coder/SillyTavern-Character-Gacha",
+  "auto_update": true
+}
