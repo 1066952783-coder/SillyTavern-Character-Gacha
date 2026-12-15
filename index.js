@@ -172,9 +172,9 @@
             big = '系统工具卡'; why = '无恋爱主角的系统/工具卡'; hardStrong = true;
         } else if ((love >= 3 && scores['多人群像'] >= 40) || (ev.multiStrong && scores['多人群像'] >= 45)) { /*v74准确:群像硬判要分数支持*/
             big = '多人群像'; why = '多个可攻略对象/群像证据'; hardStrong = love >= 3;
-        } else if (allowed['GL'] && (ev.yuri || (leadFemale && playerFemale && scores['GL'] >= 40))) { /*v74 GL误分修*/
+        } else if (allowed['GL'] && ((ev.yuri && scores['GL'] >= 25) || (leadFemale && playerFemale && scores['GL'] >= 40))) { /*v74 GL误分修+配角百合不硬判*/
             big = 'GL'; why = ev.yuri ? '明确百合/双女主证据' : '女主+女性玩家'; hardStrong = true;
-        } else if (allowed['BL'] && (ev.blExplicit || (leadMale && playerMale && scores['BL'] >= 40))) { /*v74 BL误分修:BG92/BL5不再硬判BL*/
+        } else if (allowed['BL'] && ((ev.blExplicit && scores['BL'] >= 25) || (leadMale && playerMale && scores['BL'] >= 40))) { /*v74 BL误分修+配角攻受不硬判*/
             big = 'BL'; why = ev.blExplicit ? '明确双男主/攻受证据' : '男主+男性玩家'; hardStrong = true;
         } else if (((leadMale && playerFemale) || (leadFemale && playerMale)) && scores['BG'] >= 35 || ev.femalePlayer) { /*v74女主+男性玩家也是BG,硬判要BG分数够*/
             big = 'BG'; why = '男主+女性玩家/女性称呼，BL/GL不成立'; hardStrong = true;
