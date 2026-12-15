@@ -165,12 +165,15 @@ function assert(cond, label) {
     let saved = JSON.parse(host.localStorage.getItem('char_gacha_v3'));
     let sum0 = saved.summaries[characters[0].avatar];
     assert(sum0 && sum0.manual === true && sum0.tags[0] === 'BL', '复核保存标记人工+大分类生效');
-    // 全部重新分类不覆盖人工（无副API时分类会停下，但清空动作已发生）
+    // v59 全部重新分类=全部卡重跑（包括人工），确认弹窗写清张数
     host.__gachaReclassifyAll({ textContent: '' });
+    await sleep(50);
+    assert(!!host.document.getElementById('gacha-danger-confirm') && host.document.getElementById('gacha-danger-confirm').textContent.includes('全部'), '全部重新分类先确认写清全量');
+    host.__gachaDangerYes();
     await sleep(50);
     saved = JSON.parse(host.localStorage.getItem('char_gacha_v3'));
     sum0 = saved.summaries[characters[0].avatar];
-    assert(sum0 && sum0.manual === true && sum0.tags[0] === 'BL', '全部重新分类保留人工复核标签');
+    assert(sum0 && sum0.manual === false && (!sum0.tags || sum0.tags.length === 0), '全部重新分类清掉人工也重跑');
     host.__gachaReviewBack();
 
     // 黑金卡面三套真图框：设置页可切换、预览带 data URI 框图
@@ -205,7 +208,7 @@ function assert(cond, label) {
     await sleep(300);
     const upd = host.document.getElementById('gacha-versions-msg');
     assert(upd && upd.textContent.includes('已是通道最新') && upd.textContent.includes('稳定版'), '检查更新走稳定通道不误报：' + (upd && upd.textContent));
-    assert(host.document.getElementById('gacha-overlay').textContent.includes('当前版本 v8.3.58'), '设置页显示 v8.3.43');
+    assert(host.document.getElementById('gacha-overlay').textContent.includes('当前版本 v8.3.59'), '设置页显示 v8.3.43');
 
     // ---- v8.3.12 团子无提醒：无气泡/无开关，动效与入口保留 ----
     const MI = host.__gachaMascotInternals;
@@ -450,7 +453,7 @@ function assert(cond, label) {
     host.__gachaDetail(characters[2].avatar); host.__gachaPlayReviewEdit(); host.__gachaPlayReviewDelete(); await sleep(50);
     assert(!RI.hasPlayReview(RI.reviewOf(characters[2].avatar)), '删除感言生效');
     CI.state.api = { baseUrl: '', apiKey: '', model: '', auto: false };
-    host.__gachaReclassifyAll({ textContent: '' }); await sleep(50);
+    host.__gachaReclassifyAll({ textContent: '' }); await sleep(50); host.__gachaDangerYes(); await sleep(50);
     assert((JSON.parse(host.localStorage.getItem('char_gacha_v3')).reviews[characters[0].avatar] || {}).rating === 5, '全部重新分类不覆盖玩后感');
 
     // ---- v8.3.14 可疑分类自己复核 ----
@@ -1182,16 +1185,16 @@ function assert(cond, label) {
     // 版本中心
     host.__gachaTab('settings'); await sleep(60);
     let hVer = host.document.getElementById('gacha-overlay').innerHTML;
-    assert(hVer.includes('gacha-version-center') && hVer.includes('版本中心') && hVer.includes('当前版本 <b>v8.3.58</b>'), '设置页版本中心+当前版本');
+    assert(hVer.includes('gacha-version-center') && hVer.includes('版本中心') && hVer.includes('当前版本 <b>v8.3.59</b>'), '设置页版本中心+当前版本');
     assert(hVer.includes('用稳定版') && hVer.includes('稳定版 v8.3.41'), '稳定版直接可选');
-    assert(hVer.includes('用加强版') && hVer.includes('加强版 v8.3.58'), '加强版直接可选无密码');
+    assert(hVer.includes('用加强版') && hVer.includes('加强版 v8.3.59'), '加强版直接可选无密码');
     assert(!hVer.includes('gacha-dev-pass') && !hVer.includes('开发者密码'), '版本中心没有密码框');
     assert(hVer.includes('历史版本') && hVer.includes('v8.3.41') && hVer.includes('回退到此版'), '历史版本列表可回退');
     assert(hVer.includes('gacha-suites') && hVer.includes('整套美化一键切换') && hVer.includes('暗夜星空套装'), '整套美化套装卡+夜晚套装');
     assert(!hVer.includes('gacha-meme-weights'), '梗池比例已搬离设置页');
     host.__gachaChannel('beta'); await sleep(40);
     assert(host.localStorage.getItem('gacha_update_channel') === 'beta', '切加强版持久化');
-    assert(FI.channelTarget(FI.FALLBACK_VERSIONS) === '8.3.58', '加强版目标=beta版');
+    assert(FI.channelTarget(FI.FALLBACK_VERSIONS) === '8.3.59', '加强版目标=beta版');
     host.__gachaChannel('stable'); await sleep(40);
     assert(FI.channelTarget(FI.FALLBACK_VERSIONS) === '8.3.41', '稳定版目标=stable版');
     // 回退代码地址与锁定包装
@@ -1201,7 +1204,7 @@ function assert(cond, label) {
     const wrap42 = FI.buildLockWrapper('8.3.41', "var VERSION='8.3.41';");
     assert(wrap42.includes('gacha-unlock-btn') && wrap42.includes('__gachaAutoUpdateFor') && wrap42.includes('gacha_version_lock'), '锁定包装含解除按钮+禁自动更新');
     const vjson = JSON.parse(require('fs').readFileSync(__dirname + '/../versions.json', 'utf8'));
-    assert(vjson.stable === '8.3.41' && vjson.beta === '8.3.58' && vjson.history.length >= 3, 'versions.json清单正确');
+    assert(vjson.stable === '8.3.41' && vjson.beta === '8.3.59' && vjson.history.length >= 3, 'versions.json清单正确');
     // ---- v8.3.43 新功能 ----
     const V43 = host.__gachaV43Internals;
     assert(V43 && V43.hexagramOf([1,1,1,1,1,1]).name === '乾为天' && V43.hexagramOf([0,0,0,0,0,0]).name === '坤为地', '64卦乾坤正确');
@@ -1362,7 +1365,7 @@ function assert(cond, label) {
     const V46 = host.__gachaV46Internals;
     assert(!!V46 && !!V46.SITE_SIG.tomato && !!V46.SITE_SIG.twitter, 'v46 internals + 站点签名表');
     const src46 = require('fs').readFileSync(__dirname + '/../gacha-v3.js', 'utf8');
-    assert(src46.includes("var VERSION='8.3.58'"), 'VERSION 8.3.58');
+    assert(src46.includes("var VERSION='8.3.59'"), 'VERSION 8.3.58');
     assert(!src46.includes('animation:gachaSsrShine 2.6s ease-in-out infinite') || src46.includes('.gacha-ssr-shine{animation:none!important'), '持续流光被v46停掉');
     assert(src46.includes('body:has(#gacha-overlay .gacha-modal) .gacha-mascot-float'), '面板打开团子动画暂停');
     assert(src46.includes('tomato: \'--g-btn-bg:#fffaf5'), '番茄专属变量不再串绿');
@@ -1745,25 +1748,25 @@ function assert(cond, label) {
     const V53 = host.__gachaV53Internals;
     assert(!!V53, 'v53 internals');
     const cl53 = V53.changelogEntries();
-    assert(cl53.length >= 20 && cl53[0].version === '8.3.58' && cl53[1].version === '8.3.57', '更新日志按版本分段');
-    assert(cl53[0].feature.includes('暗黑模式字体看不清全修') && cl53[0].detail.includes('玩后感'), '每版特色一句话+详情');
+    assert(cl53.length >= 20 && cl53[0].version === '8.3.59' && cl53[1].version === '8.3.58', '更新日志按版本分段');
+    assert(cl53[0].feature.includes('全部重新分类') && cl53[0].detail.includes('小窗'), '每版特色一句话+详情');
     const clHtml53 = V53.changelogHtml();
     assert(clHtml53.includes('data-changelog="v53"') && clHtml53.includes('按版本分段'), '更新日志折叠容器');
     assert((clHtml53.match(/data-changelog-ver=/g) || []).length >= 20, '每版一个折叠段');
-    assert(clHtml53.includes('data-changelog-ver="8.3.58"') && clHtml53.includes('v8.3.41') && clHtml53.includes('稳定版·昨晚版'), '日志含最新与稳定版段');
+    assert(clHtml53.includes('data-changelog-ver="8.3.59"') && clHtml53.includes('v8.3.41') && clHtml53.includes('稳定版·昨晚版'), '日志含最新与稳定版段');
     const ord53 = V53.orderedHistory53(FI.FALLBACK_VERSIONS);
-    assert(ord53.top[0].version === '8.3.41' && ord53.top[1].version === '8.3.58', '稳定版+最新版放最上面');
-    assert(ord53.rest.length >= 10 && ord53.rest[0].version === '8.3.57' && !ord53.rest.some(h => h.version === '8.3.41' || h.version === '8.3.58'), '其他版本在下面不重复');
+    assert(ord53.top[0].version === '8.3.41' && ord53.top[1].version === '8.3.59', '稳定版+最新版放最上面');
+    assert(ord53.rest.length >= 10 && ord53.rest[0].version === '8.3.58' && !ord53.rest.some(h => h.version === '8.3.41' || h.version === '8.3.59'), '其他版本在下面不重复');
     assert(ord53.top.every(h => !!h.feature) && ord53.rest.every(h => !!h.feature), '每版都有特色');
     const vc53 = V53.versionCenterHtml();
-    const iStable53 = vc53.indexOf('data-version-row="8.3.41"'), iBeta53 = vc53.indexOf('data-version-row="8.3.58"');
+    const iStable53 = vc53.indexOf('data-version-row="8.3.41"'), iBeta53 = vc53.indexOf('data-version-row="8.3.59"');
     const iOther53 = vc53.indexOf('其他版本（不建议回退到此版本，也可以选）'), i52row = vc53.indexOf('data-version-row="8.3.52"');
     assert(iStable53 >= 0 && iStable53 < iBeta53 && iBeta53 < iOther53 && iOther53 < i52row, '回退列表顺序稳定>最新>其他');
     assert(vc53.includes('推荐回退（放最上面）') && vc53.includes('还不稳定·尝鲜可用') && vc53.includes('稳定版·昨晚版 · 推荐'), '推荐区标注');
     assert((vc53.match(/不建议回退到此版本/g) || []).length >= 10, '其他版本标不建议回退');
     assert(vc53.includes('data-gacha-arg="8.3.50"') && vc53.includes('回退到此版'), '不建议版本仍可选回退');
     assert(vc53.includes('PO18官方色/动效随机/自选限定池') && vc53.includes('头部散架紧急修'), '每版旁写大概特色');
-    assert(vc53.includes('当前') && !vc53.includes('data-gacha-arg="8.3.58"'), '当前版无回退按钮');
+    assert(vc53.includes('当前') && !vc53.includes('data-gacha-arg="8.3.59"'), '当前版无回退按钮');
    
 // ---- v8.3.53 占卜副API解签提示词 + 玩法齐全 ----
 assert(V53.FORTUNE_AI_SYSTEM53.includes('解签') && V53.FORTUNE_AI_SYSTEM53.includes('牌面') && V53.FORTUNE_AI_SYSTEM53.includes('卦象') && V53.FORTUNE_AI_SYSTEM53.includes('问题') && V53.FORTUNE_AI_SYSTEM53.includes('配卡'), '内置提示词含牌面卦象问题配卡');
@@ -1876,7 +1879,7 @@ V53.setFortune53({ fortuneMode: 'tarot'});
     assert(new Set(seq55).size >= 4 && seq55.every((v,i)=>i===0||v!==seq55[i-1]), 'v55真随机不连重复');
     host.__gachaV56Internals.apiLogStart54('写开场白', '请求摘要测试');
     const log55 = host.document.getElementById('gacha-api-log');
-    assert(!!log55 && log55.style.bottom === '56px' && log55.getAttribute('data-api-log') === 'v58-bottom' && log55.innerHTML.includes('data-api-progress="v58"') && log55.innerHTML.includes('发送中') && !log55.innerHTML.includes('NaN'), 'API日志底部窗口进度可见无NaN');
+    assert(!!log55 && log55.style.bottom === '56px' && log55.getAttribute('data-api-log') === 'v59-bottom' && log55.innerHTML.includes('data-api-progress="v59"') && log55.innerHTML.includes('发送中') && !log55.innerHTML.includes('NaN'), 'API日志底部窗口进度可见无NaN');
     assert(src55.includes('__gachaOpeningEdit') && src55.includes('gacha-opening-text') && src55.includes('__gachaOpeningSave'), '开场白手动改保存');
     assert(src55.includes('#send_form textarea') && src55.includes('没找到酒馆输入框'), '填入多选择器明说结果');
     V55.state.memeWeights = {'心动拉扯':100};
@@ -2002,7 +2005,7 @@ assert(row58a.includes('data-review-tags="v58"') && row58a.includes('校园') &&
 host.__gachaApiLogClose();
 const e58 = V58.apiLogStart54('想梗', '测试请求摘要');
 let log58 = host.document.getElementById('gacha-api-log');
-assert(!!log58 && log58.getAttribute('data-api-log') === 'v58-bottom' && log58.innerHTML.includes('发送中') && log58.innerHTML.includes('想梗'), '副API开始底部窗口自动弹');
+assert(!!log58 && log58.getAttribute('data-api-log') === 'v59-bottom' && log58.innerHTML.includes('发送中') && log58.innerHTML.includes('想梗'), '副API开始底部窗口自动弹');
 V58.apiLogDone54(e58, '回复内容测试', '', {});
 log58 = host.document.getElementById('gacha-api-log');
 assert(!!log58 && log58.innerHTML.includes('✓ 成功') && log58.innerHTML.includes('回复 6 字'), '副API成功底部可见');
@@ -2037,6 +2040,65 @@ tap58(); await sleep(60); tap58(); await sleep(500);
 assert(!host.document.getElementById('gacha-review-text'), '关掉后双击团子不弹玩后感');
 host.__gachaToggleMascotDblReview(); await sleep(60);
 assert(V58.state.mascotDblReview === true, '双击团子快捷可重新打开');
+ // ---- v8.3.59 ----
+const V59 = host.__gachaV59Internals;
+assert(!!V59, 'v59 internals');
+const css59 = host.document.getElementById('gacha-v59-style').textContent;
+assert(css59.includes('--g-chip-bg:#ffffff') && css59.includes('data-classify-chip') && css59.includes('gacha-review-mood') && css59.includes('gachaStickReturn59'), '标签全主题变量+心情深字+签条落回CSS');
+// 读取分类修复：文字标签/错键名/localBulk解锁
+V59.state.summaries.__namekey59 = { tags: 'BG,校园', manual: false };
+V59.state.summaries[characters[1].avatar] = { tags: ['BG'], manual: true, localBulk: true };
+V59.repairSummaries59([{ id: characters[1].avatar, name: characters[1].name, avatar: characters[1].avatar }, { id: 'x59.png', name: '__namekey59', avatar: 'x59.png' }]);
+assert(Array.isArray(V59.state.summaries['x59.png'].tags) && V59.state.summaries['x59.png'].tags.includes('校园'), '错键名+文字标签读回来');
+assert(V59.state.summaries[characters[1].avatar].manual === false, '本地补分不再锁死');
+delete V59.state.summaries['x59.png']; delete V59.state.summaries.__namekey59;
+// 深色逐条日志：时间+累计秒数+底部
+host.__gachaApiLogClose();
+const e59 = V59.apiLogStart54('分类', '一批5张');
+let log59 = host.document.getElementById('gacha-api-log');
+assert(!!log59 && log59.getAttribute('data-api-log') === 'v59-bottom' && log59.style.bottom === '56px' && log59.innerHTML.includes('累计') && /\[\d{2}:\d{2}:\d{2}\]/.test(log59.innerHTML) && log59.innerHTML.includes('发送中'), '深色日志框逐条时间累计底部可见');
+V59.apiLogDone54(e59, 'ok回复', '', {});
+log59 = host.document.getElementById('gacha-api-log');
+assert(!!log59 && log59.innerHTML.includes('✓ 成功'), '日志成功不自动收起');
+host.__gachaApiLogClose();
+// 停止立刻反馈
+host.__gachaClassifying = true; host.__gachaClassifyStop = false;
+host.__gachaStopClassify({ textContent: '停止', disabled: false, style: {} });
+assert(host.__gachaClassifyStop === true, '停止立刻置位');
+host.__gachaClassifying = false; host.__gachaClassifyStop = false;
+// 塔罗可翻回再翻
+host.__gachaTab('fortune'); await sleep(40); if(host.__gachaFortuneMode)host.__gachaFortuneMode('tarot'); await sleep(40);
+host.__gachaTarotDraw(); await sleep(40);
+host.__gachaTarotFlip(0); await sleep(30);
+assert(host.document.getElementById('gacha-overlay').innerHTML.includes('gacha-tarot flipped'), '塔罗翻开');
+host.__gachaTarotFlip(0); await sleep(30);
+assert(!host.document.getElementById('gacha-overlay').innerHTML.includes('gacha-tarot flipped'), '塔罗可翻回去');
+host.__gachaTarotFlip(0); await sleep(30);
+assert(host.document.getElementById('gacha-overlay').innerHTML.includes('gacha-tarot flipped'), '塔罗可再翻开');
+assert(host.document.getElementById('gacha-overlay').textContent.includes('重新洗牌'), '重新洗牌按钮常在');
+// 摇签可再摇
+host.__gachaShakeStick(); await sleep(1500);
+const shakeTxt59 = host.document.getElementById('gacha-overlay').textContent;
+assert(shakeTxt59.includes('再摇一签') || shakeTxt59.includes('摇一签'), '摇签后可再摇入口在');
+host.__gachaShakeStick(); await sleep(1900);
+assert(host.document.getElementById('gacha-overlay').textContent.includes('再摇一签'), '再摇一签真的重新摇出结果');
+const src59 = require('fs').readFileSync('gacha-v3.js', 'utf8');
+assert(src59.includes('全部卡重跑，包括人工') && src59.includes('data-stop59') && src59.includes('__gachaApiCtrls') && src59.includes('saveClassify59'), '全量重分+停止真停+存档节流');
+// 小窗边分类边玩 + 可关防bug
+host.__gachaTab('settings'); await sleep(50);
+assert(!!host.document.getElementById('gacha-mini-toggle') && !!host.document.getElementById('gacha-mini-btn'), '小窗开关+头部小窗按钮都在');
+host.__gachaToggleMini(); await sleep(60);
+assert(V59.state.miniWindow === true && host.document.getElementById('gacha-overlay').classList.contains('gacha-mini59') && host.document.getElementById('gacha-overlay').getAttribute('data-mini59') === 'mini', '切小窗生效');
+const miniCss59 = host.document.getElementById('gacha-mini59-style').textContent;
+assert(miniCss59.includes('pointer-events:none') && miniCss59.includes('pointer-events:auto') && miniCss59.includes('54vh'), '小窗外穿透玩酒馆');
+host.__gachaToggleMini(); await sleep(60);
+assert(V59.state.miniWindow === false && !host.document.getElementById('gacha-overlay').classList.contains('gacha-mini59'), '切回大窗');
+host.__gachaToggleMini(); await sleep(40);
+host.__gachaTab('settings'); await sleep(40);
+host.__gachaToggleMiniEnabled(); await sleep(60);
+assert(V59.state.miniEnabled === false && V59.state.miniWindow === false && !host.document.getElementById('gacha-mini-btn'), '小窗功能可关并恢复大窗藏按钮');
+host.__gachaToggleMiniEnabled(); await sleep(60);
+assert(V59.state.miniEnabled === true && !!host.document.getElementById('gacha-mini-btn'), '小窗功能可重新打开');
  // ---- v8.3.28 回退修复：热更新缓存优先 + 版本守卫 ----
     host.localStorage.setItem('gacha_main_cache', JSON.stringify({ version: '99.0.0', code: "var VERSION='99.0.0';window.parent.__cacheEvaled=VERSION;" }));
     fw.eval(gachaCode); await sleep(30);
