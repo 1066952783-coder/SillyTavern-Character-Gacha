@@ -1754,7 +1754,7 @@ function assert(cond, label) {
     assert(!!V53, 'v53 internals');
     const cl53 = V53.changelogEntries();
     assert(cl53.length >= 20 && cl53[0].version === '8.3.85' && cl53[1].version === '8.3.84', '更新日志按版本分段');
-    assert(cl53[0].feature.includes('键盘半屏') && cl53[0].detail.includes('小窗'), '每版特色一句话+详情');
+    assert(cl53[0].feature.includes('键盘根治') && cl53[0].detail.includes('小窗'), '每版特色一句话+详情');
     const clHtml53 = V53.changelogHtml();
     assert(clHtml53.includes('data-changelog="v53"') && clHtml53.includes('按版本分段'), '更新日志折叠容器');
     assert((clHtml53.match(/data-changelog-ver=/g) || []).length >= 20, '每版一个折叠段');
@@ -2757,28 +2757,28 @@ assert(dec83.big === 'BL' && !dec83.needReview, 'v83明确攻受短证据不误�
 host.__gachaTab('draw'); await sleep(40);
 
 
-// ---- v8.3.85 键盘半屏换思路: 高度百分比 ----
-assert(!!host.__gachaKb85 && typeof host.__gachaKb85.restore === 'function', 'v85键盘接口在');
-assert(src46.includes('kb85') && src46.includes("height:'100%'"), 'v85面板高百分比');
-assert(!src46.includes("Math.round(vv.height) + 'px'") && !src46.includes("vh70() + 'px'"), 'v85不写死像素高度');
-assert(src46.includes('max-height:calc(100% - 24px)') && !src46.includes('max-height:calc(100vh'), 'v85 modal高度百分比');
-assert(src46.includes('v85高度百分比,旧像素半截巡逻清掉'), 'v85巡逻清旧像素');
-assert(!src46.includes("visualViewport.addEventListener('scroll'"), 'v85不监听vv scroll');
-assert(src46.includes('__gachaFullScan84') && src46.includes('__gachaVerifyAt84'), 'v85流畅巡逻全扫降频不量宽');
+// ---- 新v8.3.85 键盘根治: 外层永不缩+整屏记忆+巡逻自愈(旧85百分比塌已删) ----
+assert(!!host.__gachaKb85 && typeof host.__gachaKb85.restore === 'function', '新85键盘接口在');
+assert(src46.includes('__gachaFullH85') && src46.includes('整屏高度记最大值'), '新85整屏高度记忆');
+assert(!src46.includes("height:'100%'") && !src46.includes('calc(100% - 24px)'), '新85无百分比高度不塌');
+assert(!src46.includes("ov.style.setProperty('height', Math.round(vv.height)"), '新85键盘不缩外层');
+assert(src46.includes('外层永远整屏') && src46.includes('内层高度巡逻'), '新85巡逻查外层+内层');
+assert(!src46.includes("visualViewport.addEventListener('scroll'"), '新85不监听vv scroll');
+assert(src46.includes('__gachaFullScan84') && src46.includes('__gachaVerifyAt84'), '新85流畅巡逻降频保留');
 host.__gachaTab('draw'); await sleep(40);
-const ov84 = host.document.getElementById('gacha-overlay');
-ov84.style.setProperty('top','300px','important'); ov84.style.setProperty('height','400px','important');
-host.__gachaKb85.restore(); await sleep(20);
-assert(ov84.style.getPropertyValue('top') === '0px' && ov84.style.getPropertyValue('height') === '100%', 'v85 restore百分比几何');
-ov84.style.setProperty('height','400px','important');
-assert(host.__gachaV70Internals.panelBad70() === true, 'v85半屏像素巡逻判定坏');
-host.__gachaV70Internals.fixPanelGeometry70('test85'); await sleep(20);
-assert(ov84.style.getPropertyValue('height') === '100%' && ov84.style.getPropertyValue('bottom') === '0px', 'v85巡逻纠回百分比高');
+const ov85 = host.document.getElementById('gacha-overlay');
 const md85 = host.document.getElementById('gacha-modal');
+const fullH85 = host.innerHeight;
+ov85.style.setProperty('top','300px','important'); ov85.style.setProperty('height','400px','important');
 md85.style.setProperty('max-height','400px','important');
-assert(host.__gachaV70Internals.panelBad70() === true, 'v85 modal像素高判定坏');
-host.__gachaV70Internals.fixPanelGeometry70('test85b'); await sleep(20);
-assert((md85.style.getPropertyValue('max-height')||'').includes('calc(100%'), 'v85 modal纠回百分比');
+assert(host.__gachaV70Internals.panelBad70() === true, '新85半截外层巡逻判定坏');
+host.__gachaV70Internals.fixPanelGeometry70('test85'); await sleep(20);
+assert(ov85.style.getPropertyValue('top') === '0px' && ov85.style.getPropertyValue('height') === fullH85 + 'px', '新85巡逻纠回整屏像素');
+assert(md85.style.getPropertyValue('max-height') === (fullH85 - 24) + 'px', '新85内层纠回整屏减24');
+md85.style.setProperty('max-height','400px','important');
+assert(host.__gachaV70Internals.panelBad70() === true, '新85内层半截巡逻判定坏');
+host.__gachaKb85.restore(); await sleep(20);
+assert(md85.style.getPropertyValue('max-height') === (fullH85 - 24) + 'px' && ov85.style.getPropertyValue('height') === fullH85 + 'px', '新85 restore整屏几何');
 
  // ---- v8.3.63b 分类按钮+占卜锚点 ----
 host.__gachaTab('fortune'); await sleep(50);
