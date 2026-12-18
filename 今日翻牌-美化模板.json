@@ -1,0 +1,26 @@
+{
+  "format": "gacha-theme",
+  "version": 1,
+  "name": "奶油葡萄",
+  "author": "你的名字",
+  "subtitle": "葡萄汽水 · 命运卡池",
+  "bannerTitle": "奶油葡萄",
+  "ornament": "✦",
+  "font": "rounded",
+  "radius": 18,
+  "cardStyle": "classic",
+  "fx": "pop",
+  "colors": {
+    "bg": "#f7f2ff",
+    "card": "#ffffff",
+    "ink": "#3d2f52",
+    "sub": "#6f5f8a",
+    "accent": "#8a5fc0",
+    "primary": "#8a5fc0",
+    "primaryText": "#ffffff",
+    "btnBg": "#ffffff",
+    "btnText": "#5a3f7d",
+    "chipBg": "#efe6fb",
+    "chipText": "#5a3f7d"
+  }
+}
