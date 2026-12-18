@@ -56,6 +56,9 @@ export default {
         return json({ ok: true, receipt: rec.receipt, status: rec.status, reply: rec.reply || '', created: rec.created });
       }
 
+      if (url.pathname === '/' && req.method === 'GET') {
+        return new Response(landingHtml(), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      }
       if (url.pathname === '/admin' && req.method === 'GET') {
         return new Response(adminHtml(), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       }
@@ -85,22 +88,273 @@ export default {
     } catch (e) { return json({ ok: false, error: '服务器出错，请稍后再试' }, 500); }
   }
 };
+function landingHtml() {
+  return `<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>今日翻牌 · 反馈论坛</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f7f9;color:#343a42;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:20px}.box{width:100%;max-width:440px;background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:34px 28px}.mark{width:38px;height:38px;border-radius:9px;background:#171a1f;color:#fff;display:grid;place-items:center;font-weight:700;margin-bottom:18px}h1{font-size:23px;color:#171a1f;margin:0 0 8px}p{color:#667085;line-height:1.7;margin:0 0 24px;font-size:14.5px}a{display:inline-block;background:#d93a5e;color:#fff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:10px}</style></head>
+<body><div class="box"><div class="mark">翻</div><h1>今日翻牌 · 反馈论坛</h1><p>玩家在插件里发的 bug 和许愿，都变成帖子排在这里。作者进后台就能看、能回。</p><a href="/admin">作者进后台</a></div></body></html>`;
+}
 function adminHtml() {
-  return `<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>今日翻牌 · 玩家反馈</title>
-<style>body{font-family:system-ui,sans-serif;background:#fff8f2;color:#243044;margin:0;padding:16px}h1{font-size:20px}.card{background:#fff;border:1px solid #f0dcc8;border-radius:14px;padding:14px;margin:12px 0}input,textarea,select,button{font:inherit;padding:10px;border-radius:10px;border:1px solid #ddd}button{background:#e88ca0;color:#fff;border:0;font-weight:700}.meta{color:#888;font-size:13px}.content{white-space:pre-wrap;line-height:1.7;margin:8px 0}</style></head>
-<body><h1>💌 今日翻牌 · 玩家反馈（bug / 许愿）</h1>
-<p>输入管理员令牌后点「看反馈」。令牌只存在这台设备的浏览器里。</p>
-<input id="tok" type="password" placeholder="管理员令牌" style="width:min(420px,90%)"> <button onclick="load()">看反馈</button>
-<div id="out"></div>
+  return `<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>今日翻牌 · 反馈论坛</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f6f7f9;--surface:#fff;--ink:#171a1f;--body:#343a42;--muted:#667085;--faint:#98a2b3;--line:#e4e7ec;--line2:#eef0f3;--accent:#d93a5e;--accent-soft:#fdf0f3;--green:#1f7a4d;--green-soft:#eaf5ee;--violet:#6d4fc2;--teal:#0f766e;--radius:12px}
+body{margin:0;background:var(--bg);color:var(--body);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;background:none;border:0;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:880px;margin:0 auto;padding:0 16px;height:54px;display:flex;align-items:center;gap:10px}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+.brand{line-height:1.2}.brand b{display:block;font-size:14.5px;color:var(--ink)}.brand span{font-size:11.5px;color:var(--faint)}
+.topbar .sp{flex:1}
+.topbtn{min-height:38px;padding:8px 12px;border-radius:9px;color:var(--muted);font-weight:600;font-size:13.5px}
+.topbtn:hover{background:var(--line2);color:var(--ink)}
+.me{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.me-wrap{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink)}
+@media(max-width:520px){.me-wrap em{display:none}}
+.wrap{max-width:880px;margin:0 auto;padding:26px 16px 72px}
+.hidden{display:none!important}
+.login{max-width:460px;margin:8vh auto 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:30px 26px}
+.login h1{font-size:23px;color:var(--ink);margin:0 0 7px}
+.login p{color:var(--muted);line-height:1.7;margin:0 0 20px;font-size:14px}
+.login label{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--faint)}
+.login .row{display:flex;gap:9px;margin-top:9px;flex-wrap:wrap}
+#tok{flex:1;min-width:190px;min-height:48px;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;outline:none}
+#tok:focus{border-color:#e8a7b8;box-shadow:0 0 0 3px var(--accent-soft)}
+.login .hint{font-size:12.5px;color:var(--faint);margin:14px 0 0}
+.warn{margin-top:16px;background:#fff8e6;border:1px solid #f0dcab;color:#7a5a10;border-radius:10px;padding:12px 15px;font-size:13.5px;line-height:1.65}
+.pagehead{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+h1.big{font-size:25px;line-height:1.25;color:var(--ink);margin:0;letter-spacing:-.01em;font-weight:750}
+.lede{margin:6px 0 0;color:var(--muted);font-size:13.5px}
+.headstats{margin-left:auto;display:flex;gap:22px;text-align:right}
+.headstats div b{display:block;font-size:19px;color:var(--ink);font-weight:750;line-height:1.2;font-variant-numeric:tabular-nums}
+.headstats div.hot b{color:var(--accent)}
+.headstats div span{font-size:11.5px;color:var(--faint)}
+.toolbar{display:flex;align-items:center;gap:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:44px;padding:10px 12px 9px;font-size:14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab sup{font-size:11px;color:var(--faint);font-weight:600;margin-left:3px}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.tab.on sup{color:var(--accent)}
+.search{flex:none;display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:0 11px;height:36px;color:var(--faint)}
+.search input{border:0;outline:0;font:inherit;font-size:13.5px;width:150px;color:var(--ink);background:none}
+.msearch{display:none;margin-top:12px}
+@media(max-width:640px){.toolbar .search{display:none}.msearch{display:flex}.msearch input{width:100%}}
+.board{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-top:16px;overflow:hidden}
+.boardhead{display:flex;justify-content:space-between;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line2);font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--faint)}
+.boardhead span:last-child{letter-spacing:0;font-weight:500}
+.thread{display:flex;gap:14px;width:100%;text-align:left;padding:16px 18px;border-bottom:1px solid var(--line2);align-items:flex-start;transition:background .15s}
+.thread:last-child{border-bottom:0}
+.thread:hover{background:#fafbfc}.thread:active{background:#f4f5f7}
+.avatar{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:650}
+.av-rose{background:#d96a84}.av-amber{background:#c08a3e}.av-violet{background:#7d68b8}.av-teal{background:#2e8b80}.av-slate{background:#5b6b7f}
+.tmain{flex:1;min-width:0}
+.ttitle{font-size:15px;font-weight:650;color:var(--ink);line-height:1.45;display:flex;gap:8px;align-items:baseline;word-break:break-word}
+.thread.unread .ttitle{font-weight:750}
+.udot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent);transform:translateY(-1px)}
+.texcerpt{margin-top:3px;color:var(--muted);font-size:13.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.tmeta{margin-top:7px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--faint)}
+.cat{display:inline-flex;align-items:center;gap:5px;font-weight:650;color:var(--body)}
+.cat i{width:7px;height:7px;border-radius:2px;display:inline-block}
+.cat.bug i{background:var(--accent)}.cat.wish i{background:#d9a13b}.cat.beauty i{background:var(--violet)}.cat.other i{background:var(--teal)}
+.sep{color:#d0d5dd}
+.tright{flex:none;text-align:right;font-size:12.5px;color:var(--faint);line-height:1.75;padding-top:1px;min-width:52px}
+.tright .replies{color:var(--muted);font-variant-numeric:tabular-nums}
+.st{font-weight:700}.st.unread{color:var(--accent)}.st.replied,.st.fixed{color:var(--green)}.st.seen{color:var(--faint)}
+@media(max-width:520px){.thread{padding:15px 14px;gap:11px}.tright{min-width:44px}.boardhead{padding:10px 14px}.headstats{gap:16px}}
+.empty,.state{padding:52px 20px;text-align:center;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-top:16px;line-height:1.8}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:5px}
+.back{display:inline-flex;align-items:center;gap:5px;min-height:40px;font-size:13.5px;font-weight:600;color:var(--muted);padding:6px 2px}
+.back:hover{color:var(--ink)}
+.row1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.statuspill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.statuspill.done{background:var(--green-soft);color:var(--green)}
+h2.tt{font-size:22px;line-height:1.4;color:var(--ink);margin:10px 0 8px;font-weight:750;letter-spacing:-.01em;word-break:break-word}
+.threadmeta{font-size:13px;color:var(--faint);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.posts{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-top:18px;overflow:hidden}
+.post{padding:18px;border-bottom:1px solid var(--line2)}
+.post:last-child{border-bottom:0}
+.post.author{background:#fcfcfd;box-shadow:inset 3px 0 0 var(--ink)}
+.posthead{display:flex;align-items:center;gap:11px}
+.posthead .avatar{width:38px;height:38px;font-size:14px}
+.pname{font-size:14px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:7px}
+.authorbadge{font-size:11px;font-weight:700;background:var(--ink);color:#fff;padding:2px 8px;border-radius:5px;letter-spacing:.04em}
+.ptime{font-size:12.5px;color:var(--faint);margin-top:1px}
+.floor{margin-left:auto;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;flex:none}
+.content{margin:14px 0 0;font-size:15px;line-height:1.8;color:var(--body);white-space:pre-wrap;word-break:break-word}
+.attach{margin-top:14px;display:flex;gap:6px;flex-wrap:wrap}
+.attach span{font-size:12px;color:var(--muted);background:#f6f7f9;border:1px solid var(--line2);padding:4px 10px;border-radius:6px;font-variant-numeric:tabular-nums}
+.attach .rc{cursor:pointer;font-weight:650;background:none;font:inherit;font-size:12px}
+.attach .rc:hover{color:var(--accent);border-color:#f3cdd7}
+.composer{margin-top:16px}
+.composer label{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--faint)}
+textarea{width:100%;margin-top:9px;font:inherit;font-size:14.5px;line-height:1.7;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:84px;resize:vertical;outline:none;transition:border-color .15s,box-shadow .15s}
+textarea:focus{border-color:#e8a7b8;box-shadow:0 0 0 3px var(--accent-soft)}
+textarea::placeholder{color:var(--faint)}
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.quick button{min-height:36px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);background:var(--surface);transition:all .15s}
+.quick button:hover{border-color:#cbd2dc;color:var(--ink)}
+.actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.primary{min-height:46px;padding:11px 26px;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;font-size:14.5px;transition:background .15s,transform .1s}
+.primary:hover{background:#c22f52}.primary:active{transform:scale(.98)}.primary:disabled{opacity:.55;cursor:wait}
+.ghost{min-height:46px;padding:11px 18px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--body);font-weight:600;font-size:14px}
+.ghost:hover{border-color:#cbd2dc;color:var(--ink)}
+.actions .hint{margin-left:auto;font-size:12.5px;color:var(--faint)}
+@media(max-width:520px){.actions .hint{display:none}.primary{flex:1}h2.tt{font-size:20px}.post{padding:16px 14px}}
+.note{margin-top:26px;text-align:center;font-size:12.5px;color:var(--faint);line-height:1.8}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s cubic-bezier(.22,1,.36,1);z-index:30;max-width:90vw;text-align:center;box-shadow:0 12px 32px rgba(23,26,31,.28)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<div class="topbar"><div class="topbar-in">
+<div class="mark">翻</div>
+<div class="brand"><b>今日翻牌</b><span>反馈论坛 · 作者后台</span></div>
+<div class="sp"></div>
+<button class="topbtn hidden" id="refreshBtn" onclick="load()">刷新</button>
+<button class="topbtn hidden" id="logoutBtn" onclick="logout()">退出</button>
+<div class="me-wrap"><div class="me">作</div><em>作者</em></div>
+</div></div>
+
+<div class="wrap">
+<section class="login" id="loginView">
+<h1>反馈论坛</h1>
+<p>玩家在插件里发的 bug 和许愿，都变成帖子排在这里。输入管理员令牌打开。</p>
+<label for="tok">管理员令牌</label>
+<div class="row"><input id="tok" type="password" placeholder="输入你设定的令牌" autocomplete="current-password"><button class="primary" id="go" onclick="load()">打开论坛</button></div>
+<p class="hint">令牌只存在这台设备的浏览器里。输错了会直接告诉你。</p>
+<div id="loginMsg"></div>
+</section>
+
+<div id="forumView" class="hidden">
+<div class="warn hidden" id="warn">你现在的令牌太短、太好猜，别人可能进后台看反馈。建议尽快去 Cloudflare 把 <b>ADMIN_TOKEN</b> 换成一长串随机字符，换完用新令牌进来就行。</div>
+
+<div id="listView">
+<div class="pagehead">
+<div><h1 class="big">反馈论坛</h1><p class="lede">玩家在插件里发的 bug 和许愿，都变成帖子排在这里。点开一帖就能回。</p></div>
+<div class="headstats">
+<div class="hot"><b id="s-unread">0</b><span>未看</span></div>
+<div><b id="s-replied">0</b><span>已回复</span></div>
+<div><b id="s-all">0</b><span>全部帖子</span></div>
+</div>
+</div>
+<div class="toolbar">
+<nav class="tabs" id="tabs"></nav>
+<label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="text" placeholder="搜帖子…" oninput="syncQ(this)"></label>
+</div>
+<label class="search msearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q2" type="text" placeholder="搜内容、昵称、回执号" oninput="syncQ(this)"></label>
+<section class="board"><div class="boardhead"><span>玩家帖子</span><span>按最新排</span></div><div id="threadList"></div></section>
+<div id="listState"></div>
+</div>
+
+<div id="threadView" class="hidden"></div>
+<p class="note">今日翻牌 · 反馈直达<br>玩家不用去 Discord，在插件里写好点发送，帖子就出现在这里</p>
+</div>
+</div>
+<div id="toast"></div>
 <script>
+var tok=document.getElementById('tok'),items=[],filter='all',loaded=false,cur=null;
 tok.value=sessionStorage.getItem('fb_tok')||'';
-const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const names={bug:'🐛 bug',wish:'💡 许愿功能',beauty:'🎨 美化',other:'💬 其他'};
-async function load(){sessionStorage.setItem('fb_tok',tok.value);out.textContent='加载中…';
- const r=await fetch('/admin/api/list',{headers:{Authorization:'Bearer '+tok.value}});const d=await r.json();
- if(!d.ok){out.textContent=d.error||'失败';return}
- if(!d.items.length){out.innerHTML='<p>还没有反馈。</p>';return}
- out.innerHTML=d.items.map(it=>'<div class="card"><b>'+esc(names[it.type]||it.type)+'</b> <span class="meta">'+esc(it.receipt)+' · '+new Date(it.created).toLocaleString()+' · v'+esc(it.version)+' · '+esc(it.theme)+' · '+esc(it.status)+'</span><div class="content">'+esc(it.content)+'</div><div class="meta">'+esc(it.nickname)+' '+esc(it.contact)+' '+esc(it.screen)+'</div><textarea id="r-'+esc(it.receipt)+'" rows="2" style="width:100%" placeholder="回复玩家（玩家在插件里能看到）">'+esc(it.reply)+'</textarea><br><button onclick="reply(\\''+esc(it.receipt)+'\\')">保存回复</button></div>').join('');}
-async function reply(rc){const v=document.getElementById('r-'+rc).value;const r=await fetch('/admin/api/reply',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok.value},body:JSON.stringify({receipt:rc,reply:v,status:'replied'})});const d=await r.json();alert(d.ok?'已回复':'失败：'+(d.error||''));load();}
+tok.addEventListener('keydown',function(e){if(e.key==='Enter')load()});
+var esc=function(s){return String(s||'').replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})};
+var catNames={bug:'Bug',wish:'许愿',beauty:'美化',other:'其他'};
+var stNames={unread:'未看',seen:'已看',replied:'已回复',fixed:'已修好'};
+var filters=[['all','全部'],['unread','未看'],['bug','Bug'],['wish','许愿'],['beauty','美化'],['other','其他'],['replied','已回复'],['fixed','已修好']];
+var quicks=['收到啦，下一版修','谢谢许愿，已经记下了','这个已经修好啦，更新到最新版看看','能再说细一点吗：哪个页面、点了什么？'];
+var avCls=['av-rose','av-amber','av-violet','av-teal','av-slate'];
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},2600)}
+function ago(ts){var s=(Date.now()-ts)/1000;if(s<3600)return Math.max(1,Math.floor(s/60))+' 分钟前';if(s<86400)return Math.floor(s/3600)+' 小时前';if(s<86400*7)return Math.floor(s/86400)+' 天前';return new Date(ts).toLocaleDateString()}
+function nameOf(it){return it.nickname||'匿名玩家'}
+function avOf(it){var n=nameOf(it);return n.charAt(0).toUpperCase()}
+function avClsOf(it){var s=nameOf(it)+it.receipt,h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return avCls[h%avCls.length]}
+function titleOf(it){var first=String(it.content||'').split(/\\n/)[0].trim();return first.length>52?first.slice(0,52)+'…':(first||'（没写标题）')}
+function excerptOf(it){var t=String(it.content||'').replace(/\\s+/g,' ').trim();var ti=titleOf(it).replace(/…$/,'');if(t.indexOf(ti)===0)t=t.slice(ti.length).trim();return t||String(it.content||'').replace(/\\s+/g,' ').trim()}
+async function load(){
+ if(!tok.value.trim()){toast('先输入管理员令牌');tok.focus();return}
+ sessionStorage.setItem('fb_tok',tok.value);
+ var go=document.getElementById('go');go.disabled=true;go.textContent='打开中…';
+ try{
+  var r=await fetch('/admin/api/list',{headers:{Authorization:'Bearer '+tok.value}});
+  var d=await r.json().catch(function(){return{}});
+  if(!d.ok){document.getElementById('loginMsg').innerHTML='<div class="warn">'+esc(d.error||'打不开')+'，检查一下令牌有没有输错。</div>';return}
+  items=d.items||[];loaded=true;
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('forumView').classList.remove('hidden');
+  document.getElementById('refreshBtn').classList.remove('hidden');
+  document.getElementById('logoutBtn').classList.remove('hidden');
+  document.getElementById('warn').classList.toggle('hidden',tok.value.length>=12);
+  renderList();
+  if(cur){var fresh=items.filter(function(i){return i.receipt===cur.receipt})[0];if(fresh)renderThread(fresh)}
+ }catch(e){document.getElementById('loginMsg').innerHTML='<div class="warn">网络连不上，稍后再点「打开论坛」试试。</div>';toast('网络连不上，稍后再试')}
+ finally{go.disabled=false;go.textContent='打开论坛'}
+}
+function logout(){sessionStorage.removeItem('fb_tok');tok.value='';items=[];loaded=false;cur=null;document.getElementById('forumView').classList.add('hidden');document.getElementById('loginView').classList.remove('hidden');document.getElementById('refreshBtn').classList.add('hidden');document.getElementById('logoutBtn').classList.add('hidden');document.getElementById('loginMsg').innerHTML='';toast('已退出，令牌清掉了')}
+function setFilter(f){filter=f;renderList()}
+function syncQ(el){var v=el.value;document.getElementById('q').value=v;document.getElementById('q2').value=v;renderList()}
+function matchF(it,f){if(f==='all')return true;if(f==='unread'||f==='replied'||f==='fixed')return it.status===f;return it.type===f}
+function renderList(){
+ document.getElementById('s-unread').textContent=items.filter(function(i){return i.status==='unread'}).length;
+ document.getElementById('s-replied').textContent=items.filter(function(i){return i.status==='replied'}).length;
+ document.getElementById('s-all').textContent=items.length;
+ document.getElementById('tabs').innerHTML=filters.map(function(f){
+  var n=items.filter(function(i){return matchF(i,f[0])}).length;
+  return '<button class="tab'+(filter===f[0]?' on':'')+'" onclick="setFilter(\\''+f[0]+'\\')">'+f[1]+'<sup>'+n+'</sup></button>'}).join('');
+ var q=(document.getElementById('q').value||'').trim().toLowerCase();
+ var list=items.filter(function(it){return matchF(it,filter)}).filter(function(it){return !q||(it.content+' '+it.nickname+' '+it.receipt).toLowerCase().indexOf(q)>-1});
+ var box=document.getElementById('threadList'),state=document.getElementById('listState');
+ if(!items.length){box.innerHTML='';state.innerHTML='<div class="empty"><b>还没有帖子</b>玩家在插件里发了反馈，就会变成帖子出现在这里。</div>';return}
+ if(!list.length){box.innerHTML='';state.innerHTML='<div class="empty"><b>这一类暂时没有帖子</b>换个分类看看，或者清掉搜索词。</div>';return}
+ state.innerHTML='';
+ box.innerHTML=list.map(function(it){
+  return '<button class="thread'+(it.status==='unread'?' unread':'')+'" onclick="openThread(\\''+esc(it.receipt)+'\\')">'
+   +'<span class="avatar '+avClsOf(it)+'">'+esc(avOf(it))+'</span>'
+   +'<span class="tmain"><span class="ttitle">'+(it.status==='unread'?'<span class="udot"></span>':'')+esc(titleOf(it))+'</span>'
+   +'<span class="texcerpt">'+esc(excerptOf(it))+'</span>'
+   +'<span class="tmeta"><span class="cat '+esc(it.type)+'"><i></i>'+esc(catNames[it.type]||it.type)+'</span><span class="sep">·</span>'+esc(nameOf(it))
+   +(it.version?'<span class="sep">·</span>v'+esc(it.version):'')+'<span class="sep">·</span>'+ago(it.created)+'</span></span>'
+   +'<span class="tright"><span class="st '+esc(it.status)+'">'+esc(stNames[it.status]||it.status)+'</span><br><span class="replies">'+(it.reply?1:0)+' 回复</span></span></button>'}).join('');
+}
+function openThread(rc){var it=items.filter(function(i){return i.receipt===rc})[0];if(!it)return;renderThread(it);document.getElementById('listView').classList.add('hidden');document.getElementById('threadView').classList.remove('hidden');window.scrollTo(0,0)}
+function closeThread(){cur=null;document.getElementById('threadView').classList.add('hidden');document.getElementById('listView').classList.remove('hidden');renderList();window.scrollTo(0,0)}
+function renderThread(it){
+ cur=it;
+ var attach='<button class="rc" onclick="copyRc(\\''+esc(it.receipt)+'\\')">'+esc(it.receipt)+' 复制</button>';
+ if(it.version)attach+='<span>v'+esc(it.version)+'</span>';
+ if(it.theme)attach+='<span>'+esc(it.theme)+'</span>';
+ if(it.screen)attach+='<span>'+esc(it.screen)+'</span>';
+ if(it.page)attach+='<span>'+esc(it.page)+'</span>';
+ if(it.contact)attach+='<span>'+esc(it.contact)+'</span>';
+ var author=it.reply?'<article class="post author"><div class="posthead"><span class="avatar" style="background:var(--accent)">作</span><div><div class="pname">作者<span class="authorbadge">作者</span></div><div class="ptime">已回复 · 玩家在插件「我的反馈」里能看到</div></div><span class="floor">2 楼</span></div><p class="content">'+esc(it.reply)+'</p></article>':'';
+ document.getElementById('threadView').innerHTML=
+  '<button class="back" onclick="closeThread()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>返回帖子列表</button>'
+  +'<div class="row1"><span class="cat '+esc(it.type)+'"><i></i>'+esc(catNames[it.type]||it.type)+'</span>'
+  +'<span class="statuspill'+((it.status==='replied'||it.status==='fixed')?' done':'')+'">'+esc(stNames[it.status]||it.status)+'</span></div>'
+  +'<h2 class="tt">'+esc(titleOf(it))+'</h2>'
+  +'<div class="threadmeta">'+esc(nameOf(it))+' 发表 · '+ago(it.created)+' · '+new Date(it.created).toLocaleString()+' · 回执号 '+esc(it.receipt)+'</div>'
+  +'<section class="posts"><article class="post"><div class="posthead"><span class="avatar '+avClsOf(it)+'">'+esc(avOf(it))+'</span>'
+  +'<div><div class="pname">'+esc(nameOf(it))+'</div><div class="ptime">'+ago(it.created)+'</div></div><span class="floor">楼主 · 1 楼</span></div>'
+  +'<p class="content">'+esc(it.content)+'</p><div class="attach">'+attach+'</div></article>'+author+'</section>'
+  +'<section class="composer"><label for="reply">回复这一帖</label>'
+  +'<textarea id="reply" placeholder="写一句回给玩家…">'+esc(it.reply)+'</textarea>'
+  +'<div class="quick">'+quicks.map(function(s,i){return '<button onclick="fillQ('+i+')">'+esc(s)+'</button>'}).join('')+'</div>'
+  +'<div class="actions"><button class="primary" id="saveBtn" onclick="saveReply()">保存回复</button>'
+  +(it.status==='unread'?'<button class="ghost" onclick="mark(\\'seen\\')">标已看</button>':'')
+  +(it.status!=='fixed'?'<button class="ghost" onclick="mark(\\'fixed\\')">标已修好</button>':'')
+  +'<span class="hint">回完玩家刷新「我的反馈」就能看到</span></div></section>';
+}
+function fillQ(i){var r=document.getElementById('reply');r.value=quicks[i];r.focus()}
+function copyRc(rc){if(navigator.clipboard)navigator.clipboard.writeText(rc).then(function(){toast('回执号 '+rc+' 已复制')})}
+async function save(body,msg){
+ try{
+  var r=await fetch('/admin/api/reply',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok.value},body:JSON.stringify(body)});
+  var d=await r.json().catch(function(){return{}});
+  if(!d.ok){toast('失败：'+(d.error||'稍后再试'));return}
+  toast(msg);await load();
+ }catch(e){toast('网络连不上，稍后再试')}
+}
+function saveReply(){var v=document.getElementById('reply').value.trim();if(!v){toast('先写一句回复，或者点上面的快捷句');return}save({receipt:cur.receipt,reply:v,status:'replied'},'已回复，玩家刷新就能看到')}
+function mark(st){var v=document.getElementById('reply').value;save({receipt:cur.receipt,reply:v,status:st},st==='fixed'?'标好啦：已修好':'标好啦：已看')}
+if(tok.value)load();
 </script></body></html>`;
 }
