@@ -4,8 +4,8 @@
 // 打开酒馆不会自动弹面板；点团子、魔法面板或输入框上方「抽卡」按钮手动打开。
 
 (function () {
-    var VERSION='8.5.43';
-    var CHANGELOG = 'v8.5.43（测试版·Gemini审查修复）：副API日志条与备份导入进度条恢复显示，多周目轮数/AI总结手改自动保存，备份周目合并修，380px顶栏样式修，外置图监听进清理表。存档键卡面不变。上一版 v8.5.42（测试版·去重瘦身+分类三栏）：重复函数合并唯一实现删废弃摇签筒/旧小窗，样式合并3表抽屉合成层不卡，巡逻合并低频/fetch改内部队列/热更新无指纹拒绝/存档防抖/备份默认藏Key/Base64图片外置；AI分类极简三栏开始分类+纠错闭环+词表口径。存档键不变卡面不变。上一版 v8.5.41（测试版·架构重构阶段1发布流+抽屉流畅）：仓库三份3.75MB拷贝变一份本体index.js+向后兼容跳板(gacha-main/gacha-v3,旧版更新/脚本版/救援照常拉跳板,跳板验指纹再拉本体,拉不到有重试和关闭不困人);发布加未完成标记,分段提交期间旧版不会拉到半成品,稳定版仍v8.5.39不串测试版;设置抽屉展开收起改流畅动画(时长缩短/动画期降阴影模糊/内容高度固定免每帧重排/存档避开动画),连点不卡。卡面数值不变。上一版 v8.5.40（测试版·架构重构阶段0）：设置抽屉展开收起顺滑动画、箭头旋转内容淡入，连点不卡;更新通道可选稳定版/测试版(设置→版本与备份,默认稳定版不强推测试版,v8.5.39为稳定版);CI自动检查;版本清单归档瘦身。卡面数值不变。上一版 v8.5.39（外部审计合并修·卡面样子不变）：①名字带单引号的卡（如 Alice\'s）点详情/收藏/就玩这张以前会失效、还有被恶意卡名注入的风险，现全部改安全传参；②更新只走 GitHub/jsDelivr 官方线路，第三方镜像全撤，新版代码下载后先验 sha256 指纹对不上拒绝运行；③设置七面板只留一份点击监听，团子在面板打开时不再压住内容；④一堆小毛病：提示条不再改酒馆全局设置、稀有度阈值会刷新、老安卓 WebView 不再因新语法整份加载失败、拖滑杆不误选文字、筛选条有横滑提示、插件目录改名也能更新。含 v8.5.38 五张卡同步等修复，卡宽图区预设滑杆原样。';
+    var VERSION='8.5.44';
+    var CHANGELOG = 'v8.5.44（测试版·通道切换点不动修复）：版本中心稳定版/测试版框以前只有内联点击、没有统一捕获委托兜底，酒馆助手 iframe 里还留着旧版通道函数只写旧标记不写通道选择，点测试版框可能没反应、选不中也更新不了；现在点选走统一委托直达最新通道函数，点下去立刻变红选中+提示+选择落盘记住，按钮内容不被切换中文字冲掉。已经在测试版上（当前版比稳定版新）又从没选过通道的，按已尝新走测试版通道不再被挡死更新；明确选过稳定版的照旧只走稳定版，纯稳定版用户不会被装测试版。稳定版仍 v8.5.39。存档键卡面不变。上一版 v8.5.43（测试版·Gemini审查修复）：副API日志条与备份导入进度条恢复显示，多周目轮数/AI总结手改自动保存，备份周目合并修，380px顶栏样式修，外置图监听进清理表。存档键卡面不变。上一版 v8.5.42（测试版·去重瘦身+分类三栏）：重复函数合并唯一实现删废弃摇签筒/旧小窗，样式合并3表抽屉合成层不卡，巡逻合并低频/fetch改内部队列/热更新无指纹拒绝/存档防抖/备份默认藏Key/Base64图片外置；AI分类极简三栏开始分类+纠错闭环+词表口径。存档键不变卡面不变。上一版 v8.5.41（测试版·架构重构阶段1发布流+抽屉流畅）：仓库三份3.75MB拷贝变一份本体index.js+向后兼容跳板(gacha-main/gacha-v3,旧版更新/脚本版/救援照常拉跳板,跳板验指纹再拉本体,拉不到有重试和关闭不困人);发布加未完成标记,分段提交期间旧版不会拉到半成品,稳定版仍v8.5.39不串测试版;设置抽屉展开收起改流畅动画(时长缩短/动画期降阴影模糊/内容高度固定免每帧重排/存档避开动画),连点不卡。卡面数值不变。上一版 v8.5.40（测试版·架构重构阶段0）：设置抽屉展开收起顺滑动画、箭头旋转内容淡入，连点不卡;更新通道可选稳定版/测试版(设置→版本与备份,默认稳定版不强推测试版,v8.5.39为稳定版);CI自动检查;版本清单归档瘦身。卡面数值不变。上一版 v8.5.39（外部审计合并修·卡面样子不变）：①名字带单引号的卡（如 Alice\'s）点详情/收藏/就玩这张以前会失效、还有被恶意卡名注入的风险，现全部改安全传参；②更新只走 GitHub/jsDelivr 官方线路，第三方镜像全撤，新版代码下载后先验 sha256 指纹对不上拒绝运行；③设置七面板只留一份点击监听，团子在面板打开时不再压住内容；④一堆小毛病：提示条不再改酒馆全局设置、稀有度阈值会刷新、老安卓 WebView 不再因新语法整份加载失败、拖滑杆不误选文字、筛选条有横滑提示、插件目录改名也能更新。含 v8.5.38 五张卡同步等修复，卡宽图区预设滑杆原样。';
     var hostWindow = (window.parent && window.parent !== window) ? window.parent : window;
     var hostDoc = hostWindow.document;
     /* 阶段C Base64外置:塔罗背/金框/团子图拆到 assets/gacha-stagec/ 独立静态文件,
@@ -6609,10 +6609,14 @@ urls895.forEach(function (url895) {
                 var cfg = labels[act]; if (!cfg) return;
                 var out = null;
                 try { out = (el.ownerDocument || hostDoc).getElementById('gacha-update-result') || hostDoc.getElementById('gacha-update-result'); } catch (e2) {}
-                try { el.textContent = cfg[0]; el.style.opacity = '.75'; } catch (e3) {}
-                if (out) { try { out.textContent = cfg[1]; } catch (e4) {} }
-                try { toast(cfg[1]); } catch (e5) {}
-                setTimeout(function () { try { el.style.opacity = ''; } catch (e6) {} }, 1200);
+                var keepHtml912 = null;
+                if (act === 'channel') { try { keepHtml912 = el.innerHTML; } catch (e3) {} } /*v912通道框有标题+小字,切换中文字会把内容冲掉且通道函数自己会toast+刷新版本中心,委托不改字不双弹*/
+                else {
+                    try { el.textContent = cfg[0]; el.style.opacity = '.75'; } catch (e3) {}
+                    if (out) { try { out.textContent = cfg[1]; } catch (e4) {} }
+                    try { toast(cfg[1]); } catch (e5) {}
+                    setTimeout(function () { try { el.style.opacity = ''; } catch (e6) {} }, 1200);
+                }
                 try {
                     var fn = hostWindow[cfg[2]] || window[cfg[2]];
                     if (typeof fn !== 'function') throw new Error('更新功能没加载好，请刷新酒馆再试');
@@ -6623,7 +6627,7 @@ urls895.forEach(function (url895) {
                     var msg = '更新操作出错：' + (err && err.message ? err.message : err);
                     try { toast(msg, 'error'); } catch (e7) {}
                     if (out) { try { out.textContent = msg + '，请再点一次'; } catch (e8) {} }
-                    try { el.textContent = '再点一次试试'; } catch (e9) {}
+                    try { if (act === 'channel' && keepHtml912 != null) el.innerHTML = keepHtml912; else el.textContent = '再点一次试试'; } catch (e9) {}
                 }
             }, true);
         });
@@ -28845,7 +28849,21 @@ save();openPanel();toast('这条记录删了');
         } catch (e910) {}
         /* ---- 更新通道:稳定版(默认)/测试版,独立落盘 ---- */
         try { if (verCmp(FALLBACK_VERSIONS.stable || '0', '8.5.39') < 0) FALLBACK_VERSIONS.stable = '8.5.39'; } catch (e) {} /*v910当前版即稳定版,离线兜底也按此标*/
-        function chan910() { try { return lsGet('gacha_channel_pref910') === 'beta' ? 'beta' : 'stable'; } catch (e) { return 'stable'; } }
+        function chan910() {
+            try {
+                var pref912 = lsGet('gacha_channel_pref910');
+                if (pref912 === 'beta' || pref912 === 'stable') return pref912; /*明确选过就照选的走,永不改*/
+                /*v912脱困:从没选过通道、当前版却已比稳定版新=人已经在测试版上了
+                  (如v8.5.40点测试版框没反应、选择没落盘),再按稳定版算会把更新目标
+                  压到比当前版还旧的稳定版,更新按钮全被守卫挡死。按已尝新走测试版。
+                  纯稳定版用户当前版==稳定版,不触发;稳定版下限钉8.5.39,旧缓存清单
+                  stable写小了也不会把稳定版用户误判成尝新。只影响提醒/更新目标,
+                  绝不自动更新,点稳定版框随时切回并落盘。*/
+                var stable912 = (versionsData && versionsData.stable) || FALLBACK_VERSIONS.stable || '8.5.39';
+                if (verCmp(stable912, '8.5.39') < 0) stable912 = '8.5.39';
+                return verCmp(VERSION, stable912) > 0 ? 'beta' : 'stable';
+            } catch (e) { return 'stable'; }
+        }
         function tiers910(data) {
             var d = data || versionsData || FALLBACK_VERSIONS;
             var stable = d.stable || VERSION, beta = d.beta || stable;
@@ -28863,6 +28881,16 @@ save();openPanel();toast('这条记录删了');
             ch = ch === 'beta' ? 'beta' : 'stable';
             try { lsSet('gacha_channel_pref910', ch); lsSet('gacha_update_channel', ch); } catch (e) {}
             toast(ch === 'beta' ? '已切到测试版通道：有测试版新版会提醒你，先尝新、可能有 bug' : '已切到稳定版通道：只提醒稳定版，测试版不会推给你');
+            try { /*v912点下去立刻原地变红选中,不等版本中心刷新;刷新失败选中态也在*/
+                var seg912 = hostDoc.querySelectorAll('[data-channel910]');
+                Array.prototype.forEach.call(seg912, function (b912) {
+                    var on912 = b912.getAttribute('data-channel910') === ch;
+                    b912.setAttribute('aria-pressed', on912 ? 'true' : 'false');
+                    b912.setAttribute('style', (on912 ? S.btnPrimary : S.btn) + 'flex:1;min-width:140px;min-height:48px;padding:9px 10px;font-size:14px;touch-action:manipulation;');
+                    var bold912 = b912.querySelector ? b912.querySelector('b') : null;
+                    if (bold912) bold912.textContent = (on912 ? '✓ ' : '') + String(bold912.textContent || '').replace(/^✓\s*/, '');
+                });
+            } catch (e) {}
             try { refreshVersionCenter75(); } catch (e) {}
             try { /*公告跟着通道走:切测试立刻能看到,切稳定立刻撤掉测试版公告*/
                 var olds = hostDoc.querySelectorAll('#gacha-stable-notice');
@@ -28885,7 +28913,7 @@ save();openPanel();toast('这条记录删了');
                 : '（现在这个，已是' + chanName910() + '最新）';
             var segBtn = function (v, label, sub) {
                 var on = ch === v;
-                return '<button data-channel910="' + v + '" aria-pressed="' + on + '" style="' + (on ? S.btnPrimary : S.btn) + 'flex:1;min-width:140px;min-height:48px;padding:9px 10px;font-size:14px;touch-action:manipulation;" onclick="window.__gachaChannel(\'' + v + '\')"><b>' + (on ? '✓ ' : '') + label + '</b><br><span style="font-size:12px;opacity:.85;">' + sub + '</span></button>';
+                return '<button data-channel910="' + v + '" data-gacha-act="channel" data-gacha-arg="' + v + '" aria-pressed="' + on + '" style="' + (on ? S.btnPrimary : S.btn) + 'flex:1;min-width:140px;min-height:48px;padding:9px 10px;font-size:14px;touch-action:manipulation;" onclick="window.__gachaChannel(\'' + v + '\')"><b>' + (on ? '✓ ' : '') + label + '</b><br><span style="font-size:12px;opacity:.85;">' + sub + '</span></button>';
             };
             return '<div id="gacha-version-center" data-version-center="v910" class="gacha-section" style="background:var(--g-panel-card,#fff);border:1px solid var(--g-btn-border,#dcebe2);border-radius:16px;padding:14px 16px;margin-bottom:14px;color:var(--g-ink,#243044);max-width:100%;box-sizing:border-box;">' +
                 '<div style="font-weight:900;font-size:16px;">版本中心</div>' +
@@ -28994,6 +29022,11 @@ save();openPanel();toast('这条记录删了');
         ['__gachaV46Internals', '__gachaV48Internals', '__gachaV54Internals', '__gachaV56Internals', '__gachaV78Internals', '__gachaV121Internals', '__gachaV122Internals', '__gachaV123Internals'].forEach(function (k) {
             if (hostWindow[k]) { hostWindow[k].stableNoticeHtml = stableNoticeHtml; hostWindow[k].versionCenterHtml = versionCenterHtml; }
         });
+        try { /*v912本层重定义了通道/更新函数,必须同步回酒馆助手iframe的window:
+               早期bind时拷贝过去的是旧__gachaChannel(只写旧key不写通道选择),
+               内联onclick若在iframe上下文执行就会点中旧函数、界面不变。*/
+            if (window !== hostWindow) ['__gachaCheckUpdate', '__gachaSelfUpdate', '__gachaChannel', '__gachaRefreshVersions', '__gachaUnlockVersion', '__gachaRollback', '__gachaUpdate121'].forEach(function (k) { try { if (hostWindow[k]) window[k] = hostWindow[k]; } catch (e) {} });
+        } catch (e) {}
         hostWindow.__gachaV910Internals = { chan910: chan910, tiers910: tiers910, target910: target910, fbToggle910: fbToggle910, ensure910Style: ensure910Style, state: state };
     })();
     /* ================= 玩后感多周目 runs[]（本地测试版，未推） =================
