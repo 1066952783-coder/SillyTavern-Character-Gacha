@@ -15,5 +15,5 @@
     "test:regression": "node tests/regression-902.js",
     "test:worker": "node feedback-worker/test-worker.mjs"
   },
-  "version": "8.5.40"
+  "version": "8.5.43"
 }
