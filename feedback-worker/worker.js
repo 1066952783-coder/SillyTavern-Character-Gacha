@@ -3,8 +3,19 @@
 const TYPES = ['bug', 'wish', 'beauty', 'other'];
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,Authorization' };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors } });
+// admin 接口同源使用,不回 CORS *(插件的公开接口仍走上面的 cors)
+const adminJson = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s))); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 const clean = (v, n) => String(v == null ? '' : v).slice(0, n).trim();
+// 管理员令牌:两边先 hash 成等长串再逐字异或比较,不因对错位置提前返回
+async function tokenOk(req, env) {
+  const h = req.headers.get('Authorization') || '';
+  const given = h.startsWith('Bearer ') ? h.slice(7) : '';
+  const a = await sha(given), b = await sha(env.ADMIN_TOKEN || '');
+  let diff = (given && env.ADMIN_TOKEN) ? 0 : 1;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
 function receipt() { const c = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; const a = new Uint8Array(6); crypto.getRandomValues(a); for (const x of a) s += c[x % c.length]; return 'FB-' + s; }
 function messagesOf(rec){ if(Array.isArray(rec.messages)&&rec.messages.length) return rec.messages; const m=[{role:'player',content:rec.content||'',at:rec.created||Date.now()}]; if(rec.reply) m.push({role:'author',content:rec.reply,at:rec.updated||rec.created||Date.now()}); return m; }
 const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -30,23 +41,29 @@ async function upsertIndex(env, rec) {
   const at = idx.findIndex(x => x.receipt === rec.receipt);
   if (at >= 0) idx[at] = sum; else idx.push(sum);
   idx.sort((a, b) => (b.updated || b.created) - (a.updated || a.created));
-  await env.FB_KV.put('fb:index', JSON.stringify(idx.slice(0, 1000)));
+  await env.FB_KV.put('fb:index', JSON.stringify(idx));
 }
 async function buildIndex(env) {
-  const list = await env.FB_KV.list({ prefix: 'fb:item:', limit: 200 });
+  // cursor 循环拉完所有 fb:item: 直到 list_complete,不再只看前 200/1000 条截断丢帖
   const idx = [];
-  for (const k of list.keys) { const v = await env.FB_KV.get(k.name); if (v) { try { idx.push(summaryOf(JSON.parse(v))); } catch (e) {} } }
+  let cursor;
+  do {
+    const list = await env.FB_KV.list({ prefix: 'fb:item:', limit: 1000, ...(cursor ? { cursor } : {}) });
+    for (const k of list.keys) { const v = await env.FB_KV.get(k.name); if (v) { try { idx.push(summaryOf(JSON.parse(v))); } catch (e) {} } }
+    if (list.list_complete || !list.cursor || list.cursor === cursor) break;
+    cursor = list.cursor;
+  } while (cursor);
   idx.sort((a, b) => (b.updated || b.created) - (a.updated || a.created));
-  await env.FB_KV.put('fb:index', JSON.stringify(idx.slice(0, 1000)));
+  await env.FB_KV.put('fb:index', JSON.stringify(idx));
   return idx;
 }
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
+    if (req.method === 'OPTIONS') return url.pathname.startsWith('/admin/api/') ? new Response(null, { status: 204 }) : new Response(null, { headers: cors });
     try {
-      if (!env.FB_KV) return json({ ok: false, error: 'FB_KV 未绑定' }, 500);
+      if (!env.FB_KV) return url.pathname.startsWith('/admin/api/') ? adminJson({ ok: false, error: 'FB_KV 未绑定' }, 500) : json({ ok: false, error: 'FB_KV 未绑定' }, 500);
       if (url.pathname === '/health') return json({ ok: true, service: 'gacha-feedback' });
 
       if (req.method === 'POST' && url.pathname === '/feedback') {
@@ -56,6 +73,8 @@ export default {
         const content = clean(body.content, 2000);
         if (content.length < 2) return json({ ok: false, error: '请写一下具体问题或想要的功能' }, 400);
         if (/^https?:\/\/\S+$/.test(content)) return json({ ok: false, error: '请写文字说明，不要只发链接' }, 400);
+        const queryKey = clean(body.queryKey, 120);
+        if (queryKey.length < 8) return json({ ok: false, error: '查询密钥太短，请刷新插件后重试' }, 400);
         const idem = clean(body.idem, 80);
         if (!idem) return json({ ok: false, error: '缺少提交编号，请重试' }, 400);
         const idemKey = 'fb:idem:' + await sha(idem);
@@ -66,13 +85,15 @@ export default {
         const rlKey = 'fb:rl:' + (await sha(ip + '|' + clean(body.client, 80))).slice(0, 32) + ':' + Math.floor(Date.now() / 3600000);
         const used = parseInt(await env.FB_KV.get(rlKey) || '0', 10) || 0;
         if (used >= 5) return json({ ok: false, error: '这一小时反馈太多次啦，稍后再发' }, 429);
-        const rc = receipt();
+        let rc = '';
+        for (let i = 0; i < 10 && !rc; i++) { const cand = receipt(); if (!await env.FB_KV.get('fb:item:' + cand)) rc = cand; }
+        if (!rc) return json({ ok: false, error: '回执号生成失败，请重试' }, 500);
         const rec = {
           receipt: rc, created: Date.now(), type, content,
           nickname: clean(body.nickname, 40), contact: clean(body.contact, 80),
           version: clean(body.version, 20), theme: clean(body.theme, 60),
           page: clean(body.page, 40), screen: clean(body.screen, 30),
-          status: 'unread', reply: '', messages: [{ role: 'player', content, at: Date.now() }], updated: Date.now(), queryHash: await sha(clean(body.queryKey, 120))
+          status: 'unread', reply: '', messages: [{ role: 'player', content, at: Date.now() }], updated: Date.now(), queryHash: await sha(queryKey)
         };
         await env.FB_KV.put('fb:item:' + rc, JSON.stringify(rec));
         await upsertIndex(env, rec);
@@ -106,11 +127,16 @@ export default {
         rec.idems = Array.isArray(rec.idems) ? rec.idems : [];
         if (idem && rec.idems.includes(idem)) return json({ ok: true, receipt: rec.receipt, messages: rec.messages, duplicate: true });
         if (rec.messages.length >= 200) return json({ ok: false, error: '这一串聊太长啦，新开一条反馈吧' }, 400);
+        const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+        const rlKey = 'fb:rl:reply:' + (await sha(ip + '|' + rec.receipt)).slice(0, 32) + ':' + Math.floor(Date.now() / 3600000);
+        const used = parseInt(await env.FB_KV.get(rlKey) || '0', 10) || 0;
+        if (used >= 20) return json({ ok: false, error: '这一小时追评太多次啦，稍后再发' }, 429);
         rec.messages.push({ role: 'player', content, at: Date.now() });
         if (idem) rec.idems = [...rec.idems.slice(-19), idem];
         rec.status = 'unread'; rec.updated = Date.now();
         await env.FB_KV.put('fb:item:' + rec.receipt, JSON.stringify(rec));
         await upsertIndex(env, rec);
+        await env.FB_KV.put(rlKey, String(used + 1), { expirationTtl: 7200 });
         return json({ ok: true, receipt: rec.receipt, messages: rec.messages, status: rec.status, updated: rec.updated });
       }
 
@@ -121,43 +147,59 @@ export default {
         return new Response(adminHtml(), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       }
       if (url.pathname.startsWith('/admin/api/')) {
-        if (!env.ADMIN_TOKEN || req.headers.get('Authorization') !== 'Bearer ' + env.ADMIN_TOKEN)
-          return json({ ok: false, error: '管理员令牌不对' }, 403);
+        const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+        const failKey = 'fb:rl:adminfail:' + (await sha(ip)).slice(0, 32) + ':' + Math.floor(Date.now() / 900000);
+        const fails = parseInt(await env.FB_KV.get(failKey) || '0', 10) || 0;
+        if (fails >= 10) return adminJson({ ok: false, error: '令牌输错太多次，15 分钟后再试' }, 429);
+        if (!await tokenOk(req, env)) {
+          await env.FB_KV.put(failKey, String(fails + 1), { expirationTtl: 1800 });
+          return adminJson({ ok: false, error: '管理员令牌不对' }, 403);
+        }
+        if (fails > 0 && env.FB_KV.delete) await env.FB_KV.delete(failKey);
         if (url.pathname === '/admin/api/list') {
           let idx = await readIndex(env);
           if (!idx) idx = await buildIndex(env); // 老数据首次建索引,之后列表只读一次
           const limit = Math.max(1, Math.min(200, parseInt(url.searchParams.get('limit') || '100', 10) || 100));
           const offset = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10) || 0);
           const items = idx.slice(offset, offset + limit).map(x => ({ ...x, messages: [] }));
-          return json({ ok: true, items, total: idx.length, offset, limit,
+          return adminJson({ ok: true, items, total: idx.length, offset, limit,
             nextOffset: offset + limit < idx.length ? offset + limit : null });
         }
         if (url.pathname === '/admin/api/item') {
           const rc = url.searchParams.get('receipt') || '';
-          if (!/^FB-[A-Z0-9]{6}$/.test(rc)) return json({ ok: false, error: '回执号不对' }, 400);
+          if (!/^FB-[A-Z0-9]{6}$/.test(rc)) return adminJson({ ok: false, error: '回执号不对' }, 400);
           const raw = await env.FB_KV.get('fb:item:' + rc);
-          if (!raw) return json({ ok: false, error: '找不到' }, 404);
-          const r = JSON.parse(raw); delete r.queryHash; delete r.idems;
+          if (!raw) return adminJson({ ok: false, error: '找不到' }, 404);
+          const r = JSON.parse(raw); delete r.queryHash; delete r.idems; delete r.adminIdems;
           r.messages = messagesOf(r); r.updated = r.updated || r.created;
-          return json({ ok: true, item: r });
+          return adminJson({ ok: true, item: r });
+        }
+        if (url.pathname === '/admin/api/rebuild-index' && req.method === 'POST') {
+          const idx = await buildIndex(env);
+          return adminJson({ ok: true, total: idx.length });
         }
         if (url.pathname === '/admin/api/reply' && req.method === 'POST') {
           const body = await req.json().catch(() => null);
-          if (!body || !body.receipt) return json({ ok: false, error: '缺少回执号' }, 400);
+          if (!body || !/^FB-[A-Z0-9]{6}$/.test(body.receipt || '')) return adminJson({ ok: false, error: '回执号不对' }, 400);
           const raw = await env.FB_KV.get('fb:item:' + body.receipt);
-          if (!raw) return json({ ok: false, error: '找不到' }, 404);
+          if (!raw) return adminJson({ ok: false, error: '找不到' }, 404);
           const rec = JSON.parse(raw);
+          const adminIdem = clean(body.idem, 80);
+          rec.adminIdems = Array.isArray(rec.adminIdems) ? rec.adminIdems : [];
+          if (adminIdem && rec.adminIdems.includes(adminIdem)) return adminJson({ ok: true, duplicate: true });
           rec.messages = messagesOf(rec);
           const replyText = body.reply != null ? clean(body.reply, 1000) : '';
           if (replyText) { rec.messages.push({ role: 'author', content: replyText, at: Date.now() }); rec.reply = replyText; rec.updated = Date.now(); }
           rec.status = ['unread', 'seen', 'fixed', 'replied'].includes(body.status) ? body.status : (replyText ? 'replied' : rec.status);
+          if (adminIdem) rec.adminIdems = [...rec.adminIdems.slice(-19), adminIdem];
           await env.FB_KV.put('fb:item:' + rec.receipt, JSON.stringify(rec));
           await upsertIndex(env, rec);
-          return json({ ok: true });
+          return adminJson({ ok: true });
         }
       }
+      if (url.pathname.startsWith('/admin/api/')) return adminJson({ ok: false, error: 'not found' }, 404);
       return json({ ok: false, error: 'not found' }, 404);
-    } catch (e) { return json({ ok: false, error: '服务器出错，请稍后再试' }, 500); }
+    } catch (e) { return url.pathname.startsWith('/admin/api/') ? adminJson({ ok: false, error: '服务器出错，请稍后再试' }, 500) : json({ ok: false, error: '服务器出错，请稍后再试' }, 500); }
   }
 };
 function landingHtml() {
@@ -274,6 +316,7 @@ textarea::placeholder{color:var(--faint)}
 .ghost:hover{border-color:#cbd2dc;color:var(--ink)}
 .actions .hint{margin-left:auto;font-size:12.5px;color:var(--faint)}
 @media(max-width:520px){.actions .hint{display:none}.primary{flex:1}h2.tt{font-size:20px}.post{padding:16px 14px}}
+.morewrap{text-align:center;margin-top:16px}.loadnote{margin-top:10px;text-align:center;font-size:12.5px;color:var(--faint)}
 .note{margin-top:26px;text-align:center;font-size:12.5px;color:var(--faint);line-height:1.8}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s cubic-bezier(.22,1,.36,1);z-index:30;max-width:90vw;text-align:center;box-shadow:0 12px 32px rgba(23,26,31,.28)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -284,6 +327,7 @@ textarea::placeholder{color:var(--faint)}
 <div class="mark">翻</div>
 <div class="brand"><b>今日翻牌</b><span>反馈论坛 · 作者后台</span></div>
 <div class="sp"></div>
+<button class="topbtn hidden" id="rebuildBtn" onclick="rebuildIndex(this)">重建索引</button>
 <button class="topbtn hidden" id="refreshBtn" onclick="load()">刷新</button>
 <button class="topbtn hidden" id="logoutBtn" onclick="logout()">退出</button>
 <div class="me-wrap"><div class="me">作</div><em>作者</em></div>
@@ -317,6 +361,7 @@ textarea::placeholder{color:var(--faint)}
 </div>
 <label class="search msearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q2" type="text" placeholder="搜内容、昵称、回执号" oninput="syncQ(this)"></label>
 <section class="board"><div class="boardhead"><span>玩家帖子</span><span>按最新排</span></div><div id="threadList"></div></section>
+<div id="moreWrap"></div>
 <div id="listState"></div>
 </div>
 
@@ -326,7 +371,7 @@ textarea::placeholder{color:var(--faint)}
 </div>
 <div id="toast"></div>
 <script>
-var tok=document.getElementById('tok'),items=[],filter='all',loaded=false,cur=null;
+var tok=document.getElementById('tok'),items=[],filter='all',loaded=false,cur=null,totalCount=0,nextOffset=null,loadingMore=false,saving=false,saveIdem='',saveIdemKey='';
 tok.value=sessionStorage.getItem('fb_tok')||'';
 tok.addEventListener('keydown',function(e){if(e.key==='Enter')load()});
 var esc=function(s){return String(s||'').replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})};
@@ -347,13 +392,14 @@ async function load(){
  sessionStorage.setItem('fb_tok',tok.value);
  var go=document.getElementById('go');go.disabled=true;go.textContent='打开中…';
  try{
-  var r=await fetch('/admin/api/list',{headers:{Authorization:'Bearer '+tok.value}});
+  var r=await fetch('/admin/api/list?limit=100&offset=0',{headers:{Authorization:'Bearer '+tok.value}});
   var d=await r.json().catch(function(){return{}});
   if(!d.ok){document.getElementById('loginMsg').innerHTML='<div class="warn">'+esc(d.error||'打不开')+'，检查一下令牌有没有输错。</div>';return}
-  items=d.items||[];loaded=true;
+  items=d.items||[];totalCount=(d.total!=null?d.total:items.length);nextOffset=(d.nextOffset!=null?d.nextOffset:null);loaded=true;
   document.getElementById('loginView').classList.add('hidden');
   document.getElementById('forumView').classList.remove('hidden');
   document.getElementById('refreshBtn').classList.remove('hidden');
+  document.getElementById('rebuildBtn').classList.remove('hidden');
   document.getElementById('logoutBtn').classList.remove('hidden');
   document.getElementById('warn').classList.toggle('hidden',tok.value.length>=12);
   renderList();
@@ -361,14 +407,42 @@ async function load(){
  }catch(e){document.getElementById('loginMsg').innerHTML='<div class="warn">网络连不上，稍后再点「打开论坛」试试。</div>';toast('网络连不上，稍后再试')}
  finally{go.disabled=false;go.textContent='打开论坛'}
 }
-function logout(){sessionStorage.removeItem('fb_tok');tok.value='';items=[];loaded=false;cur=null;document.getElementById('forumView').classList.add('hidden');document.getElementById('loginView').classList.remove('hidden');document.getElementById('refreshBtn').classList.add('hidden');document.getElementById('logoutBtn').classList.add('hidden');document.getElementById('loginMsg').innerHTML='';toast('已退出，令牌清掉了')}
+function logout(){sessionStorage.removeItem('fb_tok');tok.value='';items=[];loaded=false;cur=null;totalCount=0;nextOffset=null;document.getElementById('forumView').classList.add('hidden');document.getElementById('loginView').classList.remove('hidden');document.getElementById('refreshBtn').classList.add('hidden');document.getElementById('rebuildBtn').classList.add('hidden');document.getElementById('logoutBtn').classList.add('hidden');document.getElementById('loginMsg').innerHTML='';toast('已退出，令牌清掉了')}
+async function loadMore(){
+ if(nextOffset==null||loadingMore)return;
+ loadingMore=true;renderList();
+ try{
+  var r=await fetch('/admin/api/list?limit=100&offset='+nextOffset,{headers:{Authorization:'Bearer '+tok.value}});
+  var d=await r.json().catch(function(){return{}});
+  if(!d.ok){toast('加载更多失败：'+(d.error||'稍后再试'));return}
+  var seen={};items.forEach(function(i){seen[i.receipt]=1});
+  (d.items||[]).forEach(function(i){if(!seen[i.receipt])items.push(i)});
+  totalCount=(d.total!=null?d.total:items.length);nextOffset=(d.nextOffset!=null?d.nextOffset:null);
+ }catch(e){toast('网络连不上，稍后再试')}
+ finally{loadingMore=false;renderList()}
+}
+async function rebuildIndex(btn){
+ if(btn.disabled)return;
+ var old=btn.textContent;btn.disabled=true;btn.textContent='重建中…';
+ try{
+  var r=await fetch('/admin/api/rebuild-index',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok.value},body:'{}'});
+  var d=await r.json().catch(function(){return{}});
+  if(!d.ok){toast('重建失败：'+(d.error||'稍后再试'));return}
+  toast('索引重建好啦，共 '+d.total+' 帖');await load();
+ }catch(e){toast('网络连不上，稍后再试')}
+ finally{btn.disabled=false;btn.textContent=old}
+}
 function setFilter(f){filter=f;renderList()}
 function syncQ(el){var v=el.value;document.getElementById('q').value=v;document.getElementById('q2').value=v;renderList()}
 function matchF(it,f){if(f==='all')return true;if(f==='unread'||f==='replied'||f==='fixed')return it.status===f;return it.type===f}
 function renderList(){
  document.getElementById('s-unread').textContent=items.filter(function(i){return i.status==='unread'}).length;
  document.getElementById('s-replied').textContent=items.filter(function(i){return i.status==='replied'}).length;
- document.getElementById('s-all').textContent=items.length;
+ document.getElementById('s-all').textContent=Math.max(totalCount,items.length);
+ document.getElementById('moreWrap').innerHTML=(nextOffset!=null)
+  ?'<div class="morewrap"><button class="ghost" id="moreBtn" onclick="loadMore()"'+(loadingMore?' disabled':'')+'>'+(loadingMore?'加载中…':'加载更多')+'</button></div>'
+   +'<p class="loadnote">已加载 '+items.length+' / 共 '+Math.max(totalCount,items.length)+' 帖，搜索和分类只看已加载的</p>'
+  :(totalCount>items.length?'<p class="loadnote">已加载 '+items.length+' / 共 '+totalCount+' 帖</p>':'');
  document.getElementById('tabs').innerHTML=filters.map(function(f){
   var n=items.filter(function(i){return matchF(i,f[0])}).length;
   return '<button class="tab'+(filter===f[0]?' on':'')+'" onclick="setFilter(\\''+f[0]+'\\')">'+f[1]+'<sup>'+n+'</sup></button>'}).join('');
@@ -419,23 +493,37 @@ function renderThread(it){
   +'<section class="composer"><label for="reply">回复这一帖</label>'
   +'<textarea id="reply" placeholder="接着回一句…（发出去是新的一楼，不会盖掉之前的回复）"></textarea>'
   +'<div class="quick">'+quicks.map(function(s,i){return '<button onclick="fillQ('+i+')">'+esc(s)+'</button>'}).join('')+'</div>'
-  +'<div class="actions"><button class="primary" id="saveBtn" onclick="saveReply()">保存回复</button>'
-  +(it.status==='unread'?'<button class="ghost" onclick="mark(\\'seen\\')">标已看</button>':'')
-  +(it.status!=='fixed'?'<button class="ghost" onclick="mark(\\'fixed\\')">标已修好</button>':'')
+  +'<div class="actions"><button class="primary" id="saveBtn" onclick="saveReply(this)">保存回复</button>'
+  +(it.status==='unread'?'<button class="ghost" onclick="mark(\\'seen\\',this)">标已看</button>':'')
+  +(it.status!=='fixed'?'<button class="ghost" onclick="mark(\\'fixed\\',this)">标已修好</button>':'')
   +'<span class="hint">可以一来一回接着聊，玩家那边有新回复提醒（可关）</span></div></section>';
 }
 function fillQ(i){var r=document.getElementById('reply');r.value=quicks[i];r.focus()}
 function copyRc(rc){if(navigator.clipboard)navigator.clipboard.writeText(rc).then(function(){toast('回执号 '+rc+' 已复制')})}
-async function save(body,msg){
+async function save(body,msg,btn){
+ if(saving)return;
+ saving=true;
+ var key=body.receipt+'|'+(body.status||'')+'|'+(body.reply||'');
+ if(saveIdemKey!==key){saveIdemKey=key;saveIdem='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,12)}
+ body.idem=saveIdem;
+ var btns=document.querySelectorAll('#threadView .actions button'),oldText=btn?btn.textContent:'';
+ btns.forEach(function(b){b.disabled=true});
+ if(btn)btn.textContent='发送中…';
  try{
   var r=await fetch('/admin/api/reply',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok.value},body:JSON.stringify(body)});
   var d=await r.json().catch(function(){return{}});
   if(!d.ok){toast('失败：'+(d.error||'稍后再试'));return}
+  saveIdem='';saveIdemKey='';
   toast(msg);await load();
  }catch(e){toast('网络连不上，稍后再试')}
+ finally{
+  saving=false;
+  btns.forEach(function(b){b.disabled=false});
+  if(btn)btn.textContent=oldText;
+ }
 }
-function saveReply(){var v=document.getElementById('reply').value.trim();if(!v){toast('先写一句回复，或者点上面的快捷句');return}save({receipt:cur.receipt,reply:v,status:'replied'},'已回复，玩家会收到提醒（没关提醒的话）')}
-function mark(st){save({receipt:cur.receipt,status:st},st==='fixed'?'标好啦：已修好':'标好啦：已看')}
+function saveReply(btn){var v=document.getElementById('reply').value.trim();if(!v){toast('先写一句回复，或者点上面的快捷句');return}save({receipt:cur.receipt,reply:v,status:'replied'},'已回复，玩家会收到提醒（没关提醒的话）',btn)}
+function mark(st,btn){save({receipt:cur.receipt,status:st},st==='fixed'?'标好啦：已修好':'标好啦：已看',btn)}
 if(tok.value)load();
 </script></body></html>`;
 }

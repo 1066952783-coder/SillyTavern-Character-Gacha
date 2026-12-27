@@ -116,7 +116,7 @@ function ptr(w, el, type, x, y) {
   ok('③详情里杂志版被记住', (w.document.querySelector('[data-detail-root162]') || {}).getAttribute &&
     w.document.querySelector('[data-detail-root162]').getAttribute('data-detail-style160') === 'C');
   ok('⑤书签样式表同版本不删建(静态)', code.includes("dataset.v902 === VERSION"));
-  ok('⑤开面板不解析整份存档(静态)', code.includes('state.bookmark95 ? {} : JSON.parse'));
+  ok('⑤开面板不解析整份存档(静态,阶段C完全不解析)', code.includes('单实例state就是最新,不解析整份大存档读书签宽') && !code.includes('_sv119'));
 
   console.log(p + ' PASS ' + f + ' FAIL');
   process.exit(f ? 1 : 0);
