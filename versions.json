@@ -1,100 +1,10 @@
 {
   "stable": "8.5.39",
-  "beta": "8.5.48",
   "legacy": "8.3.41",
-  "channelNote": "stable=8.5.39稳定版(唯一通道,ref钉住发布commit);测试版通道已删,beta=8.5.48仅作最后救援版送达卡在旧版的用户,升上来后只有稳定版,公告可回退稳定版并永久关闭。本体只有index.js一份,gacha-main/gacha-v3为向后兼容跳板;history条目sha256=跳板指纹(旧版验),codeSha256=本体指纹,指纹只对齐清单不再拦更新。",
+  "channelNote": "stable=8.5.39稳定版(唯一版本);40-48测试/救援版已删,versions只留39及之前。",
   "archive": "versions-archive.json",
-  "archiveNote": "history 只保留最近 20 条；更早的在同仓库根目录 versions-archive.json，可经 GitHub/raw/jsDelivr 同线路拉取。现行版本中心只推最新版、无旧版回退列表，更新检测只读 stable/beta/legacy 与 history 中最新条目的指纹，归档不影响旧版更新到最新；legacy 条目（8.3.41）在归档文件中。",
+  "archiveNote": "history只留39及之前(更早在versions-archive.json);40-48记录已清理。",
   "history": [
-    {
-      "version": "8.5.48",
-      "date": "2026-12-27",
-      "ref": "main",
-      "feature": "救援版·测试版通道已删只留稳定版39",
-      "sha256": "a8c75588c13615d623aa0c96fa64c14dc0e17c0ccdba876046e56b78db3e425f",
-      "codeSha256": "7c670841b9b86f0b6fca2d97320ac21785a7b166b7f77bf5c2332cd1bd3ea7bf",
-      "notes": "v8.5.48 救援版,测试版通道已删,只留稳定版v8.5.39。46把本体误认成跳板拿跳板指纹验本体全线拒绝;48去掉误认标记46能升上来,公告问是否回退稳定版39可永久关闭,指纹彻底删不再拦更新。清单beta字段仅作最后救援送达,升到48后只有稳定版。",
-      "channel": "beta"
-    },
-    {
-      "version": "8.5.47",
-      "date": "2026-12-27",
-      "ref": "main",
-      "feature": "热更新拉取修复+六页收版+回退稳定版公告",
-      "sha256": "2e6a581995c0c9a26acde27a2cd37b65abb19e8e85cfae9e9f84837eb115dc81",
-      "codeSha256": "02ef3fc60eabef05923b6fb4e9df00d2be2e06165825b1fda3aef9efaf4db37e",
-      "notes": "v8.5.47 测试版(beta),稳定版仍v8.5.39。不刷新更新多线路并行竞速fastly优先,指纹只提示不拒绝拦截;六页按预览收版顶栏回39去框点击修活,详情A无框C杂志按39,抽卡记录限定池折叠设置收起;公告问是否回退稳定版可关今日不提醒,选回退真装39锁定。功能不删。",
-      "channel": "beta"
-    },
-    {
-      "version": "8.5.46",
-      "date": "2026-12-27",
-      "ref": "main",
-      "feature": "测试版·六页布局+分类两套",
-      "sha256": "ec28bad81121b87c5236ba0951297dc483d307ffe5249e0d4e283419ea447a84",
-      "codeSha256": "32a7ead31cc09b322e9b850fd6a3b85de46e2b4ed5de460e1f9b251fcff8bdfb",
-      "notes": "v8.5.46 测试版(beta),稳定版仍v8.5.39。六页具体布局:抽卡只布局不改功能卡面,收藏收短,日志恋爱日记读后感手帐,分类直接分/先调准五步22口径试分纠错同步提示词,清空分类常驻恢复,玩后感融合新建周目,设置图片自动变高清开关,美化隔离顶部跟随,团子动画流畅优化。功能不删。",
-      "channel": "beta"
-    },
-    {
-      "version": "8.5.45",
-      "date": "2026-12-27",
-      "ref": "main",
-      "feature": "测试版·仓库瘦身装得快",
-      "sha256": "3a793980fc6e1dfc4b50b95cd7b5b58482a96edfa5ed4ef5a605772ed507dee5",
-      "codeSha256": "977317416c370a9857169917c97db7a77b43936e82d375173d3b029293a6faa8",
-      "notes": "v8.5.45 测试版(beta),稳定版仍v8.5.39。仓库瘦身:团子动画大素材/旧备份移出main,安装下载从约50MB降到约6MB;团子素材改钉旧提交CDN照常加载。存档键卡面不变。",
-      "channel": "beta"
-    },
-    {
-      "version": "8.5.44",
-      "date": "2026-12-27",
-      "ref": "main",
-      "feature": "测试版·通道切换点不动修复",
-      "sha256": "69b1fd633f997eb4ad2408efb16f6d7e3693a816af6be9eab1b4392d1fd5f825",
-      "codeSha256": "7c1e078e7f8dff633e403d20d41fe1d7e1f4482cd35ecc99294b07a6e85dbb69",
-      "notes": "v8.5.44 测试版（beta），稳定版仍 v8.5.39。版本中心稳定版/测试版框点不动修复:通道框加统一捕获委托直达最新函数,iframe旧函数拷贝同步,点下去立刻变红选中+提示+选择落盘,按钮内容不被冲掉;已在测试版又没选过通道的不再被更新守卫挡死,明确选过稳定版的照旧只走稳定版,纯稳定版不装测试版。存档键卡面不变。",
-      "channel": "beta"
-    },
-    {
-      "version": "8.5.43",
-      "date": "2026-12-27",
-      "ref": "main",
-      "feature": "测试版·Gemini审查修复",
-      "sha256": "22a5db70dbc2180a614a125108b29328ad2569a104e51539125ed55c14312250",
-      "codeSha256": "17b90a9af5f994908db53308810bed0bd67ae542ee4b0b94c5165ff8a717274a",
-      "notes": "v8.5.43 测试版（beta），稳定版仍 v8.5.39",
-      "channel": "beta"
-    },
-    {
-      "version": "8.5.42",
-      "date": "2026-12-27",
-      "ref": "main",
-      "feature": "去重瘦身+分类三栏",
-      "sha256": "46c5e588f3e029184b5115b1987901e29bb7143dac9eb18adc1e39f57059b477",
-      "codeSha256": "fbd10404fee340927dbb0b96e0b4486e1f60a643ca3c9b576af9c17e39852993",
-      "notes": "测试版，稳定版仍v8.5.39",
-      "channel": "beta"
-    },
-    {
-      "version": "8.5.41",
-      "date": "2026-12-27",
-      "ref": "main",
-      "feature": "测试版·阶段1发布流+抽屉流畅",
-      "sha256": "f6afedadeae6a26cb45487ddb7e881702ee072006a25e80c03aa5db2a6b9afae",
-      "codeSha256": "d9bd39e2e13c29b66c5e8b24e54d9aeaf31a89c1411a74e3fe7cd8d8c8cba043",
-      "notes": "三份拷贝变一份本体index.js+向后兼容跳板(gacha-main/gacha-v3,旧版更新/脚本版/救援照常,跳板验指纹拉本体,拉不到可重试可关闭);发布未完成标记防分段提交拉半成品;稳定版仍v8.5.39不串测试版。设置抽屉展开收起流畅化:时长缩短/动画期降阴影模糊/内容定高免逐帧重排/存档避开动画,连点不卡。卡面数值不变。",
-      "channel": "beta"
-    },
-    {
-      "version": "8.5.40",
-      "date": "2026-12-27",
-      "ref": "main",
-      "feature": "测试版·阶段0安全批+抽屉动效+更新通道可选",
-      "sha256": "d5fd212f2f9eec26fcbf7bf6b5fddbc466991c07cd83822324c0d4202997f0be",
-      "notes": "设置抽屉展开收起顺滑动画箭头旋转内容淡入连点不卡;更新通道稳定版/测试版可选(设置→版本与备份,默认稳定,v8.5.39为稳定版);CI自动检查;versions归档只留20条。night暗夜星空展开抽屉改深色字看清(B方案)。卡面数值不变。",
-      "channel": "beta"
-    },
     {
       "version": "8.5.39",
       "date": "2026-12-27",
