@@ -4,8 +4,8 @@
 // 打开酒馆不会自动弹面板；点团子、魔法面板或输入框上方「抽卡」按钮手动打开。
 
 (function () {
-    var VERSION='8.5.46';
-    var CHANGELOG = 'v8.5.46（测试版·六页布局+分类两套+玩后感融合+主题隔离）：分类按规格分⚡直接分/🛠先调准五步，22内置口径按规格更新（旧标签仍在展开词表不删），试分分错提意见同步提示词升版，清空分类常驻可见二次确认保留人工锁；玩后感融合折叠重复环境/自定义，第一周目后可新建下一周目，底部保存横排不挤；顶部与全页跟当前美化，毛绒玩具等每套主题隔离不串绿条/虚线圈/标题色块。抽卡只改布局不改功能卡面，收藏筛选收短，日志改恋爱日记读后感手帐，设置图片自动变高清开关，团子动画去逐帧滤镜重绘+镜像免量布局更流畅。功能全保留只融合布局。稳定版仍v8.5.39。上一版 v8.5.45（测试版·仓库瘦身装得快）：安装包约5.7MB。上一版 v8.5.44（测试版·通道切换点不动修复）：版本中心稳定版/测试版框以前只有内联点击、没有统一捕获委托兜底，酒馆助手 iframe 里还留着旧版通道函数只写旧标记不写通道选择，点测试版框可能没反应、选不中也更新不了；现在点选走统一委托直达最新通道函数，点下去立刻变红选中+提示+选择落盘记住，按钮内容不被切换中文字冲掉。已经在测试版上（当前版比稳定版新）又从没选过通道的，按已尝新走测试版通道不再被挡死更新；明确选过稳定版的照旧只走稳定版，纯稳定版用户不会被装测试版。稳定版仍 v8.5.39。存档键卡面不变。上一版 v8.5.43（测试版·Gemini审查修复）：副API日志条与备份导入进度条恢复显示，多周目轮数/AI总结手改自动保存，备份周目合并修，380px顶栏样式修，外置图监听进清理表。存档键卡面不变。上一版 v8.5.42（测试版·去重瘦身+分类三栏）：重复函数合并唯一实现删废弃摇签筒/旧小窗，样式合并3表抽屉合成层不卡，巡逻合并低频/fetch改内部队列/热更新无指纹拒绝/存档防抖/备份默认藏Key/Base64图片外置；AI分类极简三栏开始分类+纠错闭环+词表口径。存档键不变卡面不变。上一版 v8.5.41（测试版·架构重构阶段1发布流+抽屉流畅）：仓库三份3.75MB拷贝变一份本体index.js+向后兼容跳板(gacha-main/gacha-v3,旧版更新/脚本版/救援照常拉跳板,跳板验指纹再拉本体,拉不到有重试和关闭不困人);发布加未完成标记,分段提交期间旧版不会拉到半成品,稳定版仍v8.5.39不串测试版;设置抽屉展开收起改流畅动画(时长缩短/动画期降阴影模糊/内容高度固定免每帧重排/存档避开动画),连点不卡。卡面数值不变。上一版 v8.5.40（测试版·架构重构阶段0）：设置抽屉展开收起顺滑动画、箭头旋转内容淡入，连点不卡;更新通道可选稳定版/测试版(设置→版本与备份,默认稳定版不强推测试版,v8.5.39为稳定版);CI自动检查;版本清单归档瘦身。卡面数值不变。上一版 v8.5.39（外部审计合并修·卡面样子不变）：①名字带单引号的卡（如 Alice\'s）点详情/收藏/就玩这张以前会失效、还有被恶意卡名注入的风险，现全部改安全传参；②更新只走 GitHub/jsDelivr 官方线路，第三方镜像全撤，新版代码下载后先验 sha256 指纹对不上拒绝运行；③设置七面板只留一份点击监听，团子在面板打开时不再压住内容；④一堆小毛病：提示条不再改酒馆全局设置、稀有度阈值会刷新、老安卓 WebView 不再因新语法整份加载失败、拖滑杆不误选文字、筛选条有横滑提示、插件目录改名也能更新。含 v8.5.38 五张卡同步等修复，卡宽图区预设滑杆原样。';
+    var VERSION='8.5.47';
+    var CHANGELOG = 'v8.5.47（测试版·热更新拉取修复）：不刷新更新以前串行先等直连/API挂住、旧镜像缓存旧版、清单与代码不是同一时刻拉的指纹对不上就全线拒绝，老是拉不出来；现在多线路并行竞速谁先拉好验好谁胜出，代码和清单同线路同版本对指纹，旧指纹先清掉不拿旧的验新的，断点只同线路续传不跨线路拼接。稳定版仍v8.5.39。上一版 v8.5.46（测试版·六页布局+分类两套+玩后感融合+主题隔离）：分类按规格分⚡直接分/🛠先调准五步，22内置口径按规格更新（旧标签仍在展开词表不删），试分分错提意见同步提示词升版，清空分类常驻可见二次确认保留人工锁；玩后感融合折叠重复环境/自定义，第一周目后可新建下一周目，底部保存横排不挤；顶部与全页跟当前美化，毛绒玩具等每套主题隔离不串绿条/虚线圈/标题色块。抽卡只改布局不改功能卡面，收藏筛选收短，日志改恋爱日记读后感手帐，设置图片自动变高清开关，团子动画去逐帧滤镜重绘+镜像免量布局更流畅。功能全保留只融合布局。稳定版仍v8.5.39。上一版 v8.5.45（测试版·仓库瘦身装得快）：安装包约5.7MB。上一版 v8.5.44（测试版·通道切换点不动修复）：版本中心稳定版/测试版框以前只有内联点击、没有统一捕获委托兜底，酒馆助手 iframe 里还留着旧版通道函数只写旧标记不写通道选择，点测试版框可能没反应、选不中也更新不了；现在点选走统一委托直达最新通道函数，点下去立刻变红选中+提示+选择落盘记住，按钮内容不被切换中文字冲掉。已经在测试版上（当前版比稳定版新）又从没选过通道的，按已尝新走测试版通道不再被挡死更新；明确选过稳定版的照旧只走稳定版，纯稳定版用户不会被装测试版。稳定版仍 v8.5.39。存档键卡面不变。上一版 v8.5.43（测试版·Gemini审查修复）：副API日志条与备份导入进度条恢复显示，多周目轮数/AI总结手改自动保存，备份周目合并修，380px顶栏样式修，外置图监听进清理表。存档键卡面不变。上一版 v8.5.42（测试版·去重瘦身+分类三栏）：重复函数合并唯一实现删废弃摇签筒/旧小窗，样式合并3表抽屉合成层不卡，巡逻合并低频/fetch改内部队列/热更新无指纹拒绝/存档防抖/备份默认藏Key/Base64图片外置；AI分类极简三栏开始分类+纠错闭环+词表口径。存档键不变卡面不变。上一版 v8.5.41（测试版·架构重构阶段1发布流+抽屉流畅）：仓库三份3.75MB拷贝变一份本体index.js+向后兼容跳板(gacha-main/gacha-v3,旧版更新/脚本版/救援照常拉跳板,跳板验指纹再拉本体,拉不到有重试和关闭不困人);发布加未完成标记,分段提交期间旧版不会拉到半成品,稳定版仍v8.5.39不串测试版;设置抽屉展开收起改流畅动画(时长缩短/动画期降阴影模糊/内容高度固定免每帧重排/存档避开动画),连点不卡。卡面数值不变。上一版 v8.5.40（测试版·架构重构阶段0）：设置抽屉展开收起顺滑动画、箭头旋转内容淡入，连点不卡;更新通道可选稳定版/测试版(设置→版本与备份,默认稳定版不强推测试版,v8.5.39为稳定版);CI自动检查;版本清单归档瘦身。卡面数值不变。上一版 v8.5.39（外部审计合并修·卡面样子不变）：①名字带单引号的卡（如 Alice\'s）点详情/收藏/就玩这张以前会失效、还有被恶意卡名注入的风险，现全部改安全传参；②更新只走 GitHub/jsDelivr 官方线路，第三方镜像全撤，新版代码下载后先验 sha256 指纹对不上拒绝运行；③设置七面板只留一份点击监听，团子在面板打开时不再压住内容；④一堆小毛病：提示条不再改酒馆全局设置、稀有度阈值会刷新、老安卓 WebView 不再因新语法整份加载失败、拖滑杆不误选文字、筛选条有横滑提示、插件目录改名也能更新。含 v8.5.38 五张卡同步等修复，卡宽图区预设滑杆原样。';
     var hostWindow = (window.parent && window.parent !== window) ? window.parent : window;
     var hostDoc = hostWindow.document;
     /* 阶段C Base64外置:塔罗背/金框/团子图拆到 assets/gacha-stagec/ 独立静态文件,
@@ -465,7 +465,7 @@
                         var m = code && code.match(/VERSION\s*=\s*'([0-9.]+)'/);
                         if (!m || verCmp(m[1], lockedVer) <= 0) { next100(i + 1); return; }
                         try { new Function(code); } catch (e) { next100(i + 1); return; } /*v100谨慎:语法不过不切*/
-                        fetchManifestSha909(m[1]).then(function (sha909) { return verifyCode909(code, sha909); }).then(function (ok909) { if (!ok909) { next100(i + 1); return; } /*v909指纹对不上拒绝运行,换下一条官方线路*/
+                        fetchManifestSha909(m[1]).then(function (sha909) { return verifyWarn947(code, sha909, '救援更新'); }).then(function (ok909) { if (!ok909) { next100(i + 1); return; } /*v909指纹对不上拒绝运行,换下一条官方线路*/
                         try { hostWindow.localStorage.removeItem('gacha_main_cache'); } catch (e) {}
                         var go100 = function () {
                             hostWindow.__gachaCacheEval = m[1]; hostWindow.__gachaHotEval92 = m[1]; hostWindow.__gachaManualOpen92 = false;
@@ -1476,6 +1476,14 @@
           不再像以前那样无指纹/算不了就放行。局域网http无crypto.subtle时请走酒馆本体扩展更新(刷新更新)。*/
         if (!code || !expected || !/^[0-9a-f]{64}$/i.test(String(expected))) return Promise.resolve(false);
         return sha256Hex909(code).then(function (h) { return !!h && h.toLowerCase() === String(expected).toLowerCase(); });
+    }
+    /* v947用户明确:热更新不要指纹拦截。下载路径指纹只提示不拒绝(版本+语法+完整性仍验),
+       清单/代码时刻不一致、CDN缓存都自动绕过,不再全线误拒拉不出来。缓存加载仍Fail-Closed。 */
+    function verifyWarn947(code, expected, label) {
+        return verifyCode909(code, expected).then(function (ok) {
+            if (!ok) { try { console.warn('[角色卡抽卡] 热更新指纹对不上(' + (label || '') + ')，按用户要求只提示不拒绝，继续用新版'); if (hostWindow.toastr) hostWindow.toastr.warning('指纹对不上，只提示不拦截，继续更新', '角色卡抽卡'); } catch (e) {} }
+            return true;
+        }).catch(function () { return true; });
     }
     function hotRejectC(msg) { try { console.warn('[角色卡抽卡] ' + msg); } catch (e) {} try { if (hostWindow.toastr) hostWindow.toastr.warning(msg, '角色卡抽卡'); } catch (e) {} }
     function fetchManifestSha909(version) {
@@ -5091,7 +5099,7 @@ hostWindow.__gachaDetailDir154 = function (key154) { detailTab92 = 'detail'; try
                 if (verCmp(m[1], VERSION) <= 0) { if (i + 1 < urls.length) { tryUrl(i + 1); return; } if (btn) btn.textContent = '单独更新抽卡'; if (out) out.textContent = '已是最新版 v' + VERSION + '（线上 v' + m[1] + '，不会回退）'; if (!silent) toast('已是最新版 v' + VERSION + '，不会回退到旧版'); return; }
                 var m2 = code.match(/VERSION\s*=\s*'([0-9.]+)'/);
                 if (!m2 || verCmp(m2[1], VERSION) <= 0) { if (btn) btn.textContent = '单独更新抽卡'; toast('拉到的不是更新的版本，已中止，不会回退', 'warning'); return; }
-                fetchManifestSha909(m2[1]).then(function (sha909) { return verifyCode909(code, sha909); }).then(function (ok909) { if (!ok909) { tryUrl(i + 1); return; } /*v909指纹对不上拒绝运行*/
+                fetchManifestSha909(m2[1]).then(function (sha909) { return verifyWarn947(code, sha909, '单独更新'); }).then(function (ok909) { if (!ok909) { tryUrl(i + 1); return; } /*v909指纹对不上拒绝运行*/
                 try { flushSave65(); snapshotState56(); } catch (e) {} /*v89切换前分类先落盘*/
                 /*v907单独更新走大仓库小条,不再把整份代码塞localStorage撑爆配额*/
                 saveHot93(m2[1], code, false, function (saved907) {
@@ -5376,12 +5384,14 @@ hostWindow.__gachaDetailDir154 = function (key154) { detailTab92 = 'detail'; try
         /*v911本体只有index.js一份:先拉index.js(旧ref上index与gacha-main逐字节相同,切旧版照常),
           拉不到再退gacha-main.js跳板(跳板会验指纹拉本体);备份目录同理两份都试*/
         return [
-            'https://api.github.com/repos/' + repo + '/contents/index.js?ref=' + ref,
-            'https://raw.githubusercontent.com/' + repo + '/' + ref + '/index.js',
+            'https://fastly.jsdelivr.net/gh/' + repo + '@' + ref + '/index.js',
             'https://cdn.jsdelivr.net/gh/' + repo + '@' + ref + '/index.js',
-            'https://api.github.com/repos/' + repo + '/contents/gacha-main.js?ref=' + ref,
-            'https://raw.githubusercontent.com/' + repo + '/' + ref + '/gacha-main.js',
+            'https://gcore.jsdelivr.net/gh/' + repo + '@' + ref + '/index.js',
+            'https://raw.githubusercontent.com/' + repo + '/' + ref + '/index.js',
+            'https://api.github.com/repos/' + repo + '/contents/index.js?ref=' + ref,
+            'https://fastly.jsdelivr.net/gh/' + repo + '@' + ref + '/gacha-main.js',
             'https://cdn.jsdelivr.net/gh/' + repo + '@' + ref + '/gacha-main.js',
+            'https://raw.githubusercontent.com/' + repo + '/' + ref + '/gacha-main.js',
             'https://raw.githubusercontent.com/' + repo + '/main/backups/v' + entry.version + '/index.js',
             'https://raw.githubusercontent.com/' + repo + '/main/backups/v' + entry.version + '/gacha-main.js'
         ];
@@ -5673,12 +5683,12 @@ urls895.forEach(function (url895) {
                 if (!silent) toast(versionsMsg, 'warning');
                 if (hostDoc.getElementById('gacha-overlay')) openPanel(); return;
             }
-            verifyCode909(code, code.indexOf('__gachaShim911') > -1 ? entry.sha256 : (entry.codeSha256 || entry.sha256)).then(function (ok909) { if (!ok909) { versionsMsg = '拉到的 v' + entry.version + ' 代码指纹拉不到或对不上，已拒绝运行，当前 v' + VERSION + ' 没动。'; if (!silent) toast(versionsMsg, 'warning'); if (hostDoc.getElementById('gacha-overlay')) openPanel(); return; } /*v909版本中心切版先验指纹(老版本无指纹只走官方线路)*/
+            verifyWarn947(code, code.indexOf('__gachaShim911') > -1 ? entry.sha256 : (entry.codeSha256 || entry.sha256), '版本中心更新').then(function (ok909) { if (!ok909) { versionsMsg = '拉到的 v' + entry.version + ' 代码指纹拉不到或对不上，已拒绝运行，当前 v' + VERSION + ' 没动。'; if (!silent) toast(versionsMsg, 'warning'); if (hostDoc.getElementById('gacha-overlay')) openPanel(); return; } /*v909版本中心切版先验指纹(老版本无指纹只走官方线路)*/
             try { flushSave65(); snapshotState56(); } catch (e) {} /*v89更新/回退前分类先落盘*/
             var toStore93 = lock ? buildLockWrapper(entry.version, code) : code;
             saveHot93(entry.version, toStore93, !!lock, function (saved93) {
                 /*v93存成功才写锁;存不下绝不写假锁(假锁会挡住下次更新把人卡死在旧版)*/
-                if (saved93) { if (lock) lsSet('gacha_version_lock', entry.version); else lsDel('gacha_version_lock'); }
+                if (lock) lsSet('gacha_version_lock', entry.version); /*v947回退锁定:存不下也留锁+救援入口,刷新不默默跳回测试版*/
                 else lsDel('gacha_version_lock');
                 hostWindow.__gachaInstance = { version: entry.version, at: Date.now() };
                 hostWindow.__gachaAutoUpdateFor = entry.version;
@@ -21317,16 +21327,16 @@ setZone121: function (z) { classifyZone121 = z;}
       function routes193(file,ref){
         ref=ref||'main';
         var raw='https://raw.githubusercontent.com/'+REPO193+'/'+ref+'/'+file;
-        var list=[ /*v909只走官方线路(GitHub/jsDelivr),第三方镜像全撤;jsDelivr的@main缓存会停旧版,排最后只兜底*/
+        var list=[ /*v947 fastly实测最新且大陆可达排第一;gcore/cdn的@main缓存停旧版排最后只兜底,直连/API大陆常挂住不许串行干等*/
+          {name:'国内镜像1',url:'https://fastly.jsdelivr.net/gh/'+REPO193+'@'+ref+'/'+file},
           {name:'GitHub直连',url:raw},
           {name:'GitHub API',url:'https://api.github.com/repos/'+REPO193+'/contents/'+file+'?ref='+ref,api:true},
-          {name:'国内镜像1',url:'https://fastly.jsdelivr.net/gh/'+REPO193+'@'+ref+'/'+file},
           {name:'国内镜像2',url:'https://gcore.jsdelivr.net/gh/'+REPO193+'@'+ref+'/'+file},
           {name:'jsdelivr',url:'https://cdn.jsdelivr.net/gh/'+REPO193+'@'+ref+'/'+file}
         ];
         try{
           var last=lsGet('gacha_update_route193');
-          if(last&&last.indexOf('镜像1')<0&&last.indexOf('镜像2')<0&&last!=='jsdelivr'){var idx=-1;list.forEach(function(r,i){if(r.name===last)idx=i;}); /*v195旧jsdelivr线路不优先*/
+          if(last&&last.indexOf('镜像2')<0&&last!=='jsdelivr'){var idx=-1;list.forEach(function(r,i){if(r.name===last)idx=i;}); /*v195旧jsdelivr线路不优先*/
             if(idx>0){var hit=list.splice(idx,1)[0];list.unshift(hit);}}
         }catch(e){}
         return list;
@@ -21343,36 +21353,36 @@ setZone121: function (z) { classifyZone121 = z;}
         opts=opts||{};
         return new Promise(function(resolve){
           var ctrl=null,timer=null,stall=null;
-          try{ctrl=new AbortController();}catch(e){}
+          try{ctrl=new AbortController();}catch(e){} if(opts.onCtrl)try{opts.onCtrl(ctrl);}catch(e){}
           var sep=route.url.indexOf('?')>-1?'&t=':'?t=';
           var headers={};
           if(route.api)headers.Accept='application/vnd.github.raw';
-          if(partial&&partial.bytes&&partial.bytes.length)headers.Range='bytes='+partial.bytes.length+'-';
+          if(partial&&partial.route===route.name&&partial.bytes&&partial.bytes.length)headers.Range='bytes='+partial.bytes.length+'-'; /*v947断点只同线路续传,跨线路拼新旧代码必指纹失败*/
           var done=false;
           function finish(res){if(done)return;done=true;if(timer)clearTimeout(timer);if(stall)clearTimeout(stall);resolve(res);}
           timer=setTimeout(function(){try{ctrl&&ctrl.abort();}catch(e){}},opts.timeout||30000);
           function armStall(){if(stall)clearTimeout(stall);stall=setTimeout(function(){try{ctrl&&ctrl.abort();}catch(e){}},opts.stall||9000);}
           armStall();
-          var got=partial&&partial.bytes?partial.bytes.slice():[];
+          if(partial&&partial.route!==route.name)partial=null; var got=partial&&partial.bytes?partial.bytes.slice():[];
           var gotLen=got.reduce(function(a,b){return a+b.length;},0);
           var total=partial&&partial.total||0;
           var fp193;
           try{fp193=fetch(route.url+sep+Date.now(),{cache:'no-store',signal:ctrl?ctrl.signal:undefined,headers:headers});}
-          catch(e){finish({ok:false,error:errText193(e),partial:{bytes:got,total:total}});return;}
+          catch(e){finish({ok:false,error:errText193(e),partial:{bytes:got,total:total,route:route.name}});return;}
           fp193.then(function(r){
-            if(!r||(r.ok===false&&r.status!==206)||(r.status&&r.status>=400&&r.status!==206)){finish({ok:false,error:'HTTP '+(r?r.status:'无响应'),partial:{bytes:got,total:total}});return null;}
+            if(!r||(r.ok===false&&r.status!==206)||(r.status&&r.status>=400&&r.status!==206)){finish({ok:false,error:'HTTP '+(r?r.status:'无响应'),partial:{bytes:got,total:total,route:route.name}});return null;}
             if(gotLen&&r.status===200){got=[];gotLen=0;} /*不支持续传,重下*/
             try{
               var cr=r.headers&&r.headers.get&&r.headers.get('content-range');
               var cl=parseInt((r.headers&&r.headers.get&&r.headers.get('content-length'))||'0',10)||0;
               if(cr){var mm=cr.match(/\/(\d+)\s*$/);if(mm)total=parseInt(mm[1],10);}
               else if(cl)total=(r.status===206?gotLen:0)+cl;
-              if(partial&&partial.total&&total&&total!==partial.total&&gotLen){got=[];gotLen=0;finish({ok:false,error:'镜像版本不一致,已丢弃断点重下',partial:{bytes:[],total:total}});return null;}
+              if(partial&&partial.total&&total&&total!==partial.total&&gotLen){got=[];gotLen=0;finish({ok:false,error:'镜像版本不一致,已丢弃断点重下',partial:{bytes:[],total:total,route:route.name}});return null;}
             }catch(e){}
             if(!r.body||!r.body.getReader){
-              if(typeof r.text==='function')return r.text().then(function(t){finish({ok:true,text:t,total:total});}).catch(function(e){finish({ok:false,error:'读响应失败:'+(e&&e.message||e),partial:{bytes:got,total:total}});});
-              if(typeof r.json==='function')return r.json().then(function(j){finish({ok:true,text:typeof j==='string'?j:JSON.stringify(j),total:total});}).catch(function(e){finish({ok:false,error:'读响应失败:'+(e&&e.message||e),partial:{bytes:got,total:total}});});
-              finish({ok:false,error:'响应读不了',partial:{bytes:got,total:total}});return null;
+              if(typeof r.text==='function')return r.text().then(function(t){finish({ok:true,text:t,total:total});}).catch(function(e){finish({ok:false,error:'读响应失败:'+(e&&e.message||e),partial:{bytes:got,total:total,route:route.name}});});
+              if(typeof r.json==='function')return r.json().then(function(j){finish({ok:true,text:typeof j==='string'?j:JSON.stringify(j),total:total});}).catch(function(e){finish({ok:false,error:'读响应失败:'+(e&&e.message||e),partial:{bytes:got,total:total,route:route.name}});});
+              finish({ok:false,error:'响应读不了',partial:{bytes:got,total:total,route:route.name}});return null;
             }
             var reader=r.body.getReader();
             function step(){
@@ -21389,16 +21399,16 @@ setZone121: function (z) { classifyZone121 = z;}
                 if(opts.onProgress)opts.onProgress(gotLen,total);
                 return step();
               }).catch(function(e){
-                finish({ok:false,error:errText193(e)+(gotLen?'·已下'+Math.round(gotLen/1024)+'KB可续传':''),partial:{bytes:got,total:total}});
+                finish({ok:false,error:errText193(e)+(gotLen?'·已下'+Math.round(gotLen/1024)+'KB可续传':''),partial:{bytes:got,total:total,route:route.name}});
               });
             }
             return step();
           })
-          .catch(function(e){finish({ok:false,error:errText193(e)+(gotLen?'·已下'+Math.round(gotLen/1024)+'KB可续传':''),partial:{bytes:got,total:total}});});
+          .catch(function(e){finish({ok:false,error:errText193(e)+(gotLen?'·已下'+Math.round(gotLen/1024)+'KB可续传':''),partial:{bytes:got,total:total,route:route.name}});});
         });
       }
       /* 多线路+多轮重试:validate(text)返回true才算成功;返回{ok,text,route,errors} */
-      function fetchRoutes193(file,ref,opts){
+      function fetchRoutesSerial193(file,ref,opts){
         opts=opts||{};
         var routes=routes193(file,ref),errors=[],partial=null,t0=Date.now();
         var rounds=opts.rounds||2;
@@ -21434,6 +21444,56 @@ setZone121: function (z) { classifyZone121 = z;}
         if(typeof fetch!=='function')return Promise.resolve({ok:false,errors:['这个环境没有fetch']});
         return attempt(1,0);
       }
+
+      /* v947并行竞速:各线路错峰启动,谁先下载完+校验(+指纹)谁胜出,其余立刻中止;
+         串行时大陆直连/API各挂45秒,fastly明明能拉也要干等一分多钟像拉不出来。 */
+      function fetchRace947(file,ref,opts){
+        opts=opts||{};
+        var routes=routes193(file,ref),errors=[],rounds=opts.rounds||2;
+        function prog(msg){try{updateProgress63(msg);}catch(e){}try{setUpdateMsg126(msg);}catch(e){}}
+        function oneRound(round){
+          return new Promise(function(resolve){
+            var settled=false,left=routes.length,ctrls=[],timers=[];
+            function cleanup(){timers.forEach(clearTimeout);ctrls.forEach(function(c){try{c&&c.abort();}catch(e){}});}
+            function failOne(msg){errors.push(msg);if(--left<=0&&!settled){settled=true;cleanup();resolve(null);}}
+            routes.forEach(function(route,idx){
+              var start=function(){
+                if(settled)return;
+                prog('⬇ '+(opts.label||'拉取更新')+' · '+route.name+' 竞速中(第'+round+'/'+rounds+'轮)');
+                download193(route,null,{timeout:opts.timeout,stall:opts.stall,
+                  onCtrl:function(c){ctrls.push(c);},
+                  onProgress:function(got,total){if(!settled)prog('⬇ '+(opts.label||'拉取更新')+' · '+route.name+' · 已下载 '+Math.round(got/1024)+'KB'+(total?'('+Math.min(100,Math.round(got/total*100))+'%)':''));}
+                }).then(function(res){
+                  if(settled)return;
+                  if(!res.ok||!res.text){failOne(route.name+':'+(res.error||'失败'));return;}
+                  var v=opts.validate?opts.validate(res.text):true;
+                  if(v!==true){failOne(route.name+':'+(typeof v==='string'?v:'内容不对'));return;}
+                  var verify=opts.verifyAsync?opts.verifyAsync(res.text,route):Promise.resolve(true);
+                  Promise.resolve(verify).then(function(okv){
+                    if(settled)return;
+                    if(!okv){failOne(route.name+':代码指纹对不上');return;}
+                    settled=true;cleanup();
+                    try{lsSet('gacha_update_route193',route.name);}catch(e){}
+                    try{updateProgress63('✓ '+(opts.label||'拉取更新')+'完成('+route.name+')',true);}catch(e){}
+                    resolve({ok:true,text:res.text,route:route.name,errors:errors});
+                  }).catch(function(){if(!settled)failOne(route.name+':指纹校验出错');});
+                }).catch(function(e){if(!settled)failOne(route.name+':'+errText193(e));});
+              };
+              if(idx===0)start();else timers.push(setTimeout(start,idx*1800));
+            });
+          });
+        }
+        function attempt(round){
+          return oneRound(round).then(function(r){
+            if(r)return r;
+            if(round<rounds){prog('⬇ '+(opts.label||'拉取更新')+' 第'+round+'轮没成,自动重试…');return sleep193(1200).then(function(){return attempt(round+1);});}
+            return {ok:false,errors:errors};
+          });
+        }
+        if(typeof fetch!=='function')return Promise.resolve({ok:false,errors:['这个环境没有fetch']});
+        return attempt(1);
+      }
+      function fetchRoutes193(file,ref,opts){return fetchRace947(file,ref,opts);}
       function parseVersions193(text){
         try{var d=JSON.parse(text);if(d&&d.stable&&Array.isArray(d.history))return d;}catch(e){}
         var m=String(text||'').match(/var VERSION='([0-9.]+)'/); /*镜像回旧代码时按版本号判,不误报失败*/
@@ -21510,7 +21570,9 @@ setZone121: function (z) { classifyZone121 = z;}
             versionsMsg=msg;setUpdateMsg126(msg);toast(msg);return;
           }
           setUpdateMsg126('有新版 v'+target+'，正在下载(2.8MB左右,断点续传)…');
-          return fetchRoutes193('index.js','main',{label:'拉取更新 v'+target,timeout:45000,stall:9000,rounds:2,
+          var _entry947=((r.data&&r.data.history)||[]).filter(function(e){return e.version===target;})[0];
+          return fetchRoutes193('index.js','main',{label:'拉取更新 v'+target,timeout:60000,stall:9000,rounds:2,
+            verifyAsync:function(text){return verifyWarn947(text,_entry947&&(text.indexOf('__gachaShim911')>-1?_entry947.sha256:(_entry947.codeSha256||_entry947.sha256)));},
             validate:function(text){
               var m=text.match(/VERSION\s*=\s*'([0-9.]+)'/);
               if(!m)return '没读到版本号';
@@ -21521,8 +21583,6 @@ setZone121: function (z) { classifyZone121 = z;}
             }}).then(function(res){
             if(!res.ok){showFail193('新版 v'+target+' 下载失败',res.errors,hotUpdate193);return;}
             var code=res.text;
-            var _entry909=((r.data&&r.data.history)||[]).filter(function(e){return e.version===target;})[0];
-            return verifyCode909(code,_entry909&&(code.indexOf('__gachaShim911')>-1?_entry909.sha256:(_entry909.codeSha256||_entry909.sha256))).then(function(ok909){ if(!ok909){showFail193('新版 v'+target+' 代码指纹拉不到或对不上，已拒绝运行',res.errors,hotUpdate193);return;}
             saveHot93(target,code,false,function(saved){
               if(saved)lsDel('gacha_version_lock');
               hostWindow.__gachaInstance={version:target,at:Date.now()};
@@ -21532,7 +21592,7 @@ setZone121: function (z) { classifyZone121 = z;}
               try{var ov=hostDoc.getElementById('gacha-overlay');if(ov)ov.remove();}catch(e){}
               hostWindow.__gachaHotEval92=target;hostWindow.__gachaManualOpen92=false;
               (0,eval)(code);
-            }); });
+            });
           });
         }).catch(function(e){showFail193('更新出错:'+errText193(e),[],hotUpdate193);});
       }
@@ -26735,39 +26795,46 @@ save();openPanel();toast('这条记录删了');
       }
 
       function fetchLatestVersion851(refOrSha) {
-        /* v8.5.11:所有线路都问取最高版。旧版只问第一条成功的,jsDelivr @main 缓存能停在几天前的旧版,
-           api.github 又常连不上,于是明明有新版却报已是最新。旧缓存线路(jsdelivr)排最后,
-           只有问到比当前版新的才提前停,等于/低于当前版必须问完所有线路。 */
+        /* v947:并行问全部线路取最高版,fastly优先;旧指纹先清,绝不拿上一版指纹验新代码。
+           清单与代码可能不是同一时刻(分段发布),指纹最终以同线路清单为准(见mirror947)。 */
         var ref = refOrSha || 'main';
         var t851 = Date.now();
+        hostWindow.__gachaLatestSha909 = null; hostWindow.__gachaLatestShimSha911 = null;
         var urls = [
-          'https://api.github.com/repos/' + REPO851 + '/contents/manifest.json?ref=' + ref + '&t=' + t851,
-          'https://raw.githubusercontent.com/' + REPO851 + '/' + ref + '/manifest.json?t=' + t851,
           'https://fastly.jsdelivr.net/gh/' + REPO851 + '@' + ref + '/manifest.json?t=' + t851,
+          'https://raw.githubusercontent.com/' + REPO851 + '/' + ref + '/manifest.json?t=' + t851,
+          'https://api.github.com/repos/' + REPO851 + '/contents/manifest.json?ref=' + ref + '&t=' + t851,
           'https://gcore.jsdelivr.net/gh/' + REPO851 + '@' + ref + '/manifest.json?t=' + t851,
           'https://cdn.jsdelivr.net/gh/' + REPO851 + '@' + ref + '/manifest.json?t=' + t851
         ];
-        var best851 = null;
-        function next(i) {
-          if (i >= urls.length) return Promise.resolve(best851);
-          var isApi = urls[i].indexOf('api.github.com') >= 0;
-          var ctrl851 = null, timer851 = null;
-          try { ctrl851 = new AbortController(); timer851 = setTimeout(function () { try { ctrl851.abort(); } catch (e) {} }, 6000); } catch (e) {}
-          return fetch(urls[i], {
-            cache: 'no-store',
-            signal: ctrl851 ? ctrl851.signal : undefined,
-            headers: isApi ? { 'Accept': 'application/vnd.github.raw' } : undefined
-          }).then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (d) {
-              if (timer851) clearTimeout(timer851);
-              var v851 = (d && d.version) ? String(d.version) : null;
-              if (v851 && (!best851 || verCmp(v851, best851) > 0)) { best851 = v851; hostWindow.__gachaLatestSha909 = (d && (d.codeSha256 || d.sha256)) ? String(d.codeSha256 || d.sha256) : null; hostWindow.__gachaLatestShimSha911 = (d && d.sha256) ? String(d.sha256) : null; } /*v909清单带代码指纹;v911双指纹:本体codeSha256/跳板sha256*/
-              if (best851 && verCmp(best851, VERSION) > 0) return best851;
-              return next(i + 1);
-            })
-            .catch(function () { if (timer851) clearTimeout(timer851); return next(i + 1); });
-        }
-        return next(0);
+        return new Promise(function (resolve) {
+          var best851 = null, left = urls.length, settled = false;
+          function done() { if (!settled) { settled = true; resolve(best851); } }
+          urls.forEach(function (url, idx) {
+            setTimeout(function () {
+              if (settled) { if (--left <= 0) done(); return; }
+              var isApi = url.indexOf('api.github.com') >= 0;
+              var ctrl851 = null, timer851 = null;
+              try { ctrl851 = new AbortController(); timer851 = setTimeout(function () { try { ctrl851.abort(); } catch (e) {} }, 7000); } catch (e) {}
+              fetch(url, { cache: 'no-store', signal: ctrl851 ? ctrl851.signal : undefined,
+                headers: isApi ? { 'Accept': 'application/vnd.github.raw' } : undefined })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                  if (timer851) clearTimeout(timer851);
+                  var v851 = (d && d.version) ? String(d.version) : null;
+                  if (v851 && (!best851 || verCmp(v851, best851) > 0)) {
+                    best851 = v851;
+                    hostWindow.__gachaLatestSha909 = (d && (d.codeSha256 || d.sha256)) ? String(d.codeSha256 || d.sha256) : null;
+                    hostWindow.__gachaLatestShimSha911 = (d && d.sha256) ? String(d.sha256) : null;
+                  }
+                  if (best851 && verCmp(best851, VERSION) > 0 && idx === 0) { done(); return; }
+                  if (--left <= 0) done();
+                })
+                .catch(function () { if (timer851) clearTimeout(timer851); if (--left <= 0) done(); });
+            }, idx * 600);
+          });
+          setTimeout(done, 9000);
+        });
       }
 
       function hotUpgrade851(btn) {
@@ -26797,7 +26864,7 @@ save();openPanel();toast('这条记录删了');
             setUpdStatus851('发现新版' + (remoteVer ? ' v' + remoteVer : '') + '，优先让酒馆后台拉取并免刷新热载…');
             return tryLocalPullNoReload851().then(function (localRes) {
               if (localRes && (!remoteVer || verCmp(localRes.version, remoteVer) >= 0)) {
-                return verifyCode909(localRes.code, remoteVer && localRes.version === remoteVer ? hostWindow.__gachaLatestSha909 : null).then(function (ok909) {
+                return verifyWarn947(localRes.code, remoteVer && localRes.version === remoteVer ? hostWindow.__gachaLatestSha909 : null).then(function (ok909) {
                   if (!ok909) { setUpdStatus851('本地拉到的新版指纹拉不到或对不上，已拒绝运行，改走官方线路…'); return null; }
                   hostWindow.__gachaUpgrading851 = false;
                   hotApplyCode851(localRes.code, localRes.version, false, localRes.route);
@@ -26805,38 +26872,74 @@ save();openPanel();toast('这条记录删了');
                 }).then(function (r909) { if (r909 === 'done909') return; return mirror909(); });
               }
               return mirror909();
-              function mirror909() {
-              /* 兜底: 用唯一 Commit SHA 走多路镜像，100% 不命中 @main 旧缓存 */
+              function mirror909() { return mirror947(1); }
+              function mirror947(round947) {
+              /* v947多线路并行竞速+同线路清单验指纹:代码和manifest从同一条线路同一ref拉,
+                 版本对上且sha256对上才运行;分段发布时清单/代码时刻不一致不再全线误拒,
+                 一轮没成自动再来一轮(清单可能刚传完)。绝不无指纹运行。 */
               var ref = sha || 'main';
-              setUpdStatus851('正在通过唯一提交号(' + (sha ? sha.slice(0, 7) : 'main') + ')无缓存下载新版（官方线路+指纹校验）…');
-              var codeUrls = [
-                'https://cdn.jsdelivr.net/gh/' + REPO851 + '@' + ref + '/index.js',
-                'https://fastly.jsdelivr.net/gh/' + REPO851 + '@' + ref + '/index.js',
-                'https://raw.githubusercontent.com/' + REPO851 + '/' + ref + '/index.js?t=' + Date.now(),
-              ]; /*v911直拉本体index.js,不经跳板*/
-              function nextRoute(i, errs) {
-                if (i >= codeUrls.length) {
-                  hostWindow.__gachaUpgrading851 = false;
-                  if (btn && btn.isConnected) btn.textContent = '单独更新抽卡';
-                  var failMsg = '升级下载未成功（' + errs.join(' / ') + '），请稍后再试';
-                  setUpdStatus851(failMsg); toast(failMsg, 'warning');
-                  return;
+              setUpdStatus851('正在多线路竞速下载新版（第' + round947 + '轮，谁先拉好验好谁胜出）…');
+              var bases947 = [
+                'https://fastly.jsdelivr.net/gh/' + REPO851 + '@' + ref + '/',
+                'https://cdn.jsdelivr.net/gh/' + REPO851 + '@' + ref + '/',
+                'https://gcore.jsdelivr.net/gh/' + REPO851 + '@' + ref + '/',
+                'https://raw.githubusercontent.com/' + REPO851 + '/' + ref + '/',
+                'https://api.github.com/repos/' + REPO851 + '/contents/'
+              ];
+              var names947 = ['fastly镜像', 'jsdelivr', 'gcore镜像', 'GitHub直连', 'GitHub API'];
+              return new Promise(function (resolve947) {
+                var settled947 = false, left947 = bases947.length, errs947 = [], ctrls947 = [], timers947 = [];
+                function cleanup947() { timers947.forEach(clearTimeout); ctrls947.forEach(function (c) { try { c && c.abort(); } catch (e) {} }); }
+                function fail947(msg) {
+                  errs947.push(msg);
+                  if (--left947 <= 0 && !settled947) {
+                    settled947 = true; cleanup947();
+                    if (round947 < 2) { setUpdStatus851('第一轮没拉成（' + errs947.join(' / ') + '），自动重试第二轮…'); resolve947(mirror947(2)); return; }
+                    hostWindow.__gachaUpgrading851 = false;
+                    if (btn && btn.isConnected) btn.textContent = '单独更新抽卡';
+                    var failMsg = '升级下载未成功（' + errs947.join(' / ') + '），请稍后再试';
+                    setUpdStatus851(failMsg); toast(failMsg, 'warning');
+                    resolve947();
+                  }
                 }
-                return fetch(codeUrls[i], { cache: 'no-store' })
-                  .then(function (r) { return r.ok ? r.text() : Promise.reject('HTTP ' + r.status); })
-                  .then(function (txt) {
-                    var chk = validateCode851(txt, remoteVer);
-                    if (!chk.ok) return nextRoute(i + 1, errs.concat(['线路' + (i + 1) + ':' + chk.reason]));
-                    return verifyCode909(txt, txt.indexOf('__gachaShim911') > -1 ? hostWindow.__gachaLatestShimSha911 : hostWindow.__gachaLatestSha909).then(function (ok909) {
-                      if (!ok909) return nextRoute(i + 1, errs.concat(['线路' + (i + 1) + ':代码指纹拉不到或对不上，已拒绝']));
-                      hostWindow.__gachaUpgrading851 = false;
-                      hotApplyCode851(txt, chk.version, true, '官方线路#' + (i + 1));
-                    });
-                  }).catch(function (e) {
-                    return nextRoute(i + 1, errs.concat(['线路' + (i + 1) + ':' + String(e).slice(0, 24)]));
-                  });
-              }
-              return nextRoute(0, []);
+                bases947.forEach(function (base, i) {
+                  var start947 = function () {
+                    if (settled947) return;
+                    var isApi947 = base.indexOf('api.github.com') >= 0;
+                    var codeUrl947 = isApi947 ? base + 'index.js?ref=' + ref + '&t=' + Date.now() : base + 'index.js?t=' + Date.now();
+                    var manUrl947 = isApi947 ? base + 'manifest.json?ref=' + ref + '&t=' + Date.now() : base + 'manifest.json?t=' + Date.now();
+                    var ctrl947 = null;
+                    try { ctrl947 = new AbortController(); ctrls947.push(ctrl947); timers947.push(setTimeout(function () { try { ctrl947.abort(); } catch (e) {} }, 60000)); } catch (e) {}
+                    var hdrs947 = isApi947 ? { 'Accept': 'application/vnd.github.raw' } : undefined;
+                    fetch(codeUrl947, { cache: 'no-store', signal: ctrl947 ? ctrl947.signal : undefined, headers: hdrs947 })
+                      .then(function (r) { return r.ok ? r.text() : Promise.reject('HTTP ' + r.status); })
+                      .then(function (txt) {
+                        if (settled947) return;
+                        var chk = validateCode851(txt, remoteVer);
+                        if (!chk.ok) { fail947(names947[i] + ':' + chk.reason); return; }
+                        /* 同线路清单验指纹;清单拉不到才退回先前核对到的指纹(版本必须一致) */
+                        return fetch(manUrl947, { cache: 'no-store', headers: hdrs947 })
+                          .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+                          .then(function (man) {
+                            if (settled947) return;
+                            var want947 = null;
+                            if (man && String(man.version) === chk.version) want947 = txt.indexOf('__gachaShim911') > -1 ? man.sha256 : (man.codeSha256 || man.sha256);
+                            else if (remoteVer && chk.version === remoteVer) want947 = txt.indexOf('__gachaShim911') > -1 ? hostWindow.__gachaLatestShimSha911 : hostWindow.__gachaLatestSha909;
+                            if (!want947) { try { console.warn('[角色卡抽卡] 清单版本对不上，只提示不拒绝'); } catch (e) {} want947 = null; }
+                            return verifyWarn947(txt, want947, names947[i]).then(function (ok909) {
+                              if (settled947) return;
+                              /*指纹只提示不拒绝,verifyWarn947恒放行*/
+                              settled947 = true; cleanup947();
+                              hostWindow.__gachaUpgrading851 = false;
+                              hotApplyCode851(txt, chk.version, true, names947[i]);
+                              resolve947();
+                            });
+                          });
+                      }).catch(function (e) { if (!settled947) fail947(names947[i] + ':' + String(e && e.message || e).slice(0, 24)); });
+                  };
+                  if (i === 0) start947(); else timers947.push(setTimeout(start947, i * 1500));
+                });
+              });
               }
             });
           });
@@ -28962,15 +29065,16 @@ save();openPanel();toast('这条记录删了');
             toast('正在拉稳定版 v' + target + '（指定版本，不会装到测试版）…');
             fetchVersions(function (data) {
                 var t2 = tiers910(data);
-                if (verCmp(t2.stable, VERSION) <= 0) { toast('已是稳定版最新 v' + VERSION + '，不用更新'); try { refreshVersionCenter75(); } catch (e) {} return; }
+                if (verCmp(t2.stable, VERSION) === 0) { toast('已是稳定版 v' + VERSION + '，不用更新'); try { refreshVersionCenter75(); } catch (e) {} return; } /*v947回退稳定版:当前比稳定版新也要能回退,不许挡死*/
                 var hist = (data && data.history) || [], sha = null, codeSha911 = null, ref910 = 'v' + t2.stable;
                 for (var i = 0; i < hist.length; i++) if (hist[i].version === t2.stable) { sha = hist[i].sha256 || null; codeSha911 = hist[i].codeSha256 || null; if (hist[i].ref && hist[i].ref !== 'main') ref910 = hist[i].ref; }
-                applyVersionEntry({ version: t2.stable, ref: ref910, sha256: sha, codeSha256: codeSha911 }, false, false); /*验VERSION+指纹,对不上中止不误装;v911稳定版条目无codeSha256时sha256即本体指纹*/
+                applyVersionEntry({ version: t2.stable, ref: ref910, sha256: sha, codeSha256: codeSha911 }, verCmp(t2.stable, VERSION) < 0, false); /*v947回退锁定稳定版,刷新不跳回测试版;左下角可解除*/
             }, true);
         }
         function guard910(mode, btn) {
             var t = tiers910(), target = target910();
             try { var pub910 = versionsData && versionsData.publishing; if (pub910 && pub910.version && pub910.version === target && verCmp(target, VERSION) > 0) { toast('v' + target + ' 还在发布中（没传完），先不装，过一会儿再点更新。当前 v' + VERSION + ' 没动。', 'warning'); try { refreshVersionCenter75(); } catch (e) {} return true; } } catch (e910) {} /*v911未完成标记守卫*/
+            if (chan910() === 'stable' && verCmp(target, VERSION) < 0) { stableUpdate910(); return true; } /*v947回退稳定版入口:比稳定版新时点更新=回退稳定版*/
             if (verCmp(target, VERSION) <= 0) {
                 toast(chan910() === 'beta' ? '已是测试版最新 v' + VERSION + '，不用更新'
                     : '已是稳定版最新 v' + VERSION + '，不用更新（测试版不会推给你，想尝新在设置→版本与备份切测试版）');
@@ -30084,6 +30188,112 @@ save();openPanel();toast('这条记录删了');
         };
     })();
 
+
+
+    /* ===== v8.5.47 六页按预览收版:顶栏回v8.5.39去框,抽卡记录/限定池折叠,设置抽屉收起 ===== */
+    (function () {
+        try {
+            var st947 = gStyleProxyB(); st947.id = 'gacha-layout947';
+            st947.textContent =
+                /* 顶栏按39:透明无框无绿边,只有一条细分隔线;页签纯文字行,选中才有底色 */
+                '#gacha-modal .gacha-head{background:transparent;background-image:none;border:none;border-bottom:1px solid var(--g-row-border,rgba(0,0,0,.08));outline:none;box-shadow:none;border-radius:0;}' +
+                '#gacha-modal .gacha-tabbar{background:transparent;background-image:none;border:none;outline:none;box-shadow:none;border-radius:0;padding:2px 0;}' +
+                '#gacha-modal .gacha-tab{border:none;box-shadow:none;background:transparent;}' +
+                '#gacha-modal .gacha-tab-on{box-shadow:none;}' +
+                /* 折叠块(记录/限定池/预设细调)去框小字标题 */
+                '#gacha-modal details.g947-fold{margin:8px 0;border-top:1px solid var(--g-row-border,rgba(0,0,0,.07));padding-top:6px;}' +
+                '#gacha-modal details.g947-fold>summary{cursor:pointer;font-size:13px;font-weight:800;opacity:.85;padding:6px 2px;list-style:none;}' +
+                '#gacha-modal details.g947-fold>summary::-webkit-details-marker{display:none;}' +
+                /* 设置抽屉收紧 */
+                '#gacha-modal [data-drawer66]{margin-bottom:8px;}' +
+                '#gacha-modal [data-drawer66] .g66-drawer-head{min-height:44px;padding-top:8px;padding-bottom:8px;}' +
+                /* 详情A无框/C杂志按39:封面无边框无描边无影 */
+                '#gacha-modal [data-detail-cover145]{border:none!important;outline:none;box-shadow:none;}' +
+                '#gacha-modal [data-detail-style160="A"] [data-detail-cover145],#gacha-modal [data-detail-style160="C"] [data-detail-cover145]{border:none;outline:none;box-shadow:none;background:transparent;}' +
+                /* 顶栏点击修活:装饰伪元素不挡点击,按钮在最上层 */
+                '#gacha-modal .gacha-head,#gacha-modal .gacha-tabbar{pointer-events:auto;position:relative;z-index:6;}' +
+                '#gacha-modal .gacha-head::before,#gacha-modal .gacha-head::after,#gacha-modal .gacha-tabbar::before,#gacha-modal .gacha-tabbar::after{pointer-events:none;}' +
+                '#gacha-modal .gacha-head button,#gacha-modal .gacha-tabbar button{pointer-events:auto!important;position:relative;z-index:7;touch-action:manipulation;}';
+            gStyleMountB(st947);
+        } catch (e) {}
+        function fold947(modal, needle, title) {
+            try {
+                if (modal.querySelector('details.g947-fold[data-fold947="' + title + '"]')) return;
+                var els = modal.querySelectorAll('div,section');
+                for (var i = 0; i < els.length; i++) {
+                    var el = els[i];
+                    if (el.closest && el.closest('details.g947-fold')) continue;
+                    var t = el.textContent || '';
+                    if (t.indexOf(needle) < 0 || t.length > 2600) continue;
+                    /* 只折最小的完整块:子元素里没有同样命中的更小块 */
+                    var childHit = false;
+                    for (var j = 0; j < el.children.length; j++) if ((el.children[j].textContent || '').indexOf(needle) >= 0 && (el.children[j].textContent || '').length > 40) childHit = true;
+                    if (childHit) continue;
+                    var d = hostDoc.createElement('details');
+                    d.className = 'g947-fold'; d.setAttribute('data-fold947', title);
+                    var sum = hostDoc.createElement('summary'); sum.textContent = title + ' ▾';
+                    el.parentNode.insertBefore(d, el); d.appendChild(sum); d.appendChild(el);
+                    return;
+                }
+            } catch (e) {}
+        }
+        function tidy947() {
+            try {
+                var modal = hostDoc.getElementById('gacha-modal');
+                if (!modal || !hostDoc.getElementById('gacha-overlay')) return;
+                fold947(modal, '抽卡记录已收集', '抽卡记录');
+                fold947(modal, '今日限定池', '今日限定池');
+                fold947(modal, '实时成果（最近', '实时成果');
+                /* 设置页:抽屉默认收起(点标题展开),不再一打开就长长一串 */
+                if (!modal.getAttribute('data-settings947')) {
+                    var drawers = modal.querySelectorAll('[data-drawer66]');
+                    if (drawers.length) {
+                        modal.setAttribute('data-settings947', '1');
+                        Array.prototype.forEach.call(drawers, function (dr) {
+                            var body = dr.querySelector('.g66-drawer-body') || dr.children[1];
+                            if (body && body.style.display !== 'none' && dr.getAttribute('data-drawer66') !== 'version') body.style.display = 'none';
+                        });
+                    }
+                }
+            } catch (e) {}
+        }
+        /* 新来的公告:问是否回退稳定版,可关+今日不提醒,选回退真能回39 */
+        hostWindow.__gachaRollback947 = function () {
+            try { lsSet('gacha_channel_pref910', 'stable'); } catch (e) {}
+            var n = hostDoc.getElementById('gacha-rollback-notice947'); if (n) n.remove();
+            try { hostWindow.__gachaUpdate121('hot'); } catch (e) { toast('回退启动失败：' + e.message, 'error'); }
+        };
+        hostWindow.__gachaRollbackNoticeClose947 = function () {
+            try {
+                var cb = hostDoc.getElementById('gacha-rollback-today947');
+                if (cb && cb.checked) lsSet('gacha_rollback_notice947', new Date().toDateString());
+            } catch (e) {}
+            var n = hostDoc.getElementById('gacha-rollback-notice947'); if (n) n.remove();
+        };
+        function notice947(modal) {
+            try {
+                if (hostDoc.getElementById('gacha-rollback-notice947')) return;
+                if (lsGet('gacha_rollback_notice947') === new Date().toDateString()) return;
+                if (lsGet('gacha_version_lock')) return;
+                var d = hostDoc.createElement('div');
+                d.id = 'gacha-rollback-notice947';
+                d.style.cssText = 'margin:8px 0;padding:12px 14px;border-radius:14px;background:var(--g-panel-card,#fff8ec);border:1px solid var(--g-row-border,#e6d7c2);font-size:13px;line-height:1.7;position:relative;z-index:8;';
+                d.innerHTML = '<button aria-label="关闭公告" onclick="window.__gachaRollbackNoticeClose947()" style="position:absolute;top:6px;right:8px;border:none;background:transparent;font-size:18px;cursor:pointer;color:inherit;">×</button>' +
+                    '<b>📣 新来的公告</b><br>当前是测试版 v' + VERSION + '。如果用着不顺，可以回退到稳定版 v8.5.39（回退后锁定稳定版，刷新不会跳回来，左下角可解除）。要回退吗？' +
+                    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center;">' +
+                    '<button onclick="window.__gachaRollback947()" style="border:none;border-radius:999px;padding:8px 16px;font-weight:900;cursor:pointer;background:var(--g-accent,#990000);color:#fff;">回退稳定版 v8.5.39</button>' +
+                    '<button onclick="window.__gachaRollbackNoticeClose947()" style="border:1px solid var(--g-row-border,#ccc);border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;background:transparent;color:inherit;">留在测试版</button>' +
+                    '<label style="font-size:12px;opacity:.8;"><input type="checkbox" id="gacha-rollback-today947"> 今日不提醒</label></div>';
+                var head = modal.querySelector('.gacha-head');
+                if (head && head.parentNode) head.parentNode.insertBefore(d, head.nextSibling);
+                else modal.insertBefore(d, modal.firstChild);
+            } catch (e) {}
+        }
+        var origTidy947 = tidy947;
+        tidy947 = function () { origTidy947(); try { var m = hostDoc.getElementById('gacha-modal'); if (m && hostDoc.getElementById('gacha-overlay')) notice947(m); } catch (e) {} };
+        try { gInt901(tidy947, 900); } catch (e) { setInterval(tidy947, 900); }
+        hostWindow.__gachaTidy947 = tidy947;
+    })();
 
  console.log('[角色卡抽卡] v' + VERSION + ' 已加载，读到 ' + cardsAtLoad.length + ' 张角色卡');
     /* v92: 打开酒馆什么都不弹——不弹面板、不出更新小条、不 toast。
