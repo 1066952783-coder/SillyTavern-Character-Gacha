@@ -1,11 +1,41 @@
 {
   "stable": "8.5.39",
-  "beta": "8.5.40",
+  "beta": "8.5.43",
   "legacy": "8.3.41",
   "channelNote": "stable=8.5.39稳定版(ref钉住发布commit,稳定通道按此拉取绝不装测试版),beta=8.5.43测试版;默认稳定版不强推测试版,设置→版本与备份可选通道。本体只有index.js一份,gacha-main/gacha-v3为向后兼容跳板;history条目sha256=跳板指纹(旧版验),codeSha256=本体指纹。",
   "archive": "versions-archive.json",
   "archiveNote": "history 只保留最近 20 条；更早的在同仓库根目录 versions-archive.json，可经 GitHub/raw/jsDelivr 同线路拉取。现行版本中心只推最新版、无旧版回退列表，更新检测只读 stable/beta/legacy 与 history 中最新条目的指纹，归档不影响旧版更新到最新；legacy 条目（8.3.41）在归档文件中。",
   "history": [
+    {
+      "version": "8.5.43",
+      "date": "2026-12-27",
+      "ref": "main",
+      "feature": "测试版·Gemini审查修复",
+      "sha256": "22a5db70dbc2180a614a125108b29328ad2569a104e51539125ed55c14312250",
+      "codeSha256": "17b90a9af5f994908db53308810bed0bd67ae542ee4b0b94c5165ff8a717274a",
+      "notes": "v8.5.43 测试版（beta），稳定版仍 v8.5.39",
+      "channel": "beta"
+    },
+    {
+      "version": "8.5.42",
+      "date": "2026-12-27",
+      "ref": "main",
+      "feature": "去重瘦身+分类三栏",
+      "sha256": "46c5e588f3e029184b5115b1987901e29bb7143dac9eb18adc1e39f57059b477",
+      "codeSha256": "fbd10404fee340927dbb0b96e0b4486e1f60a643ca3c9b576af9c17e39852993",
+      "notes": "测试版，稳定版仍v8.5.39",
+      "channel": "beta"
+    },
+    {
+      "version": "8.5.41",
+      "date": "2026-12-27",
+      "ref": "main",
+      "feature": "测试版·阶段1发布流+抽屉流畅",
+      "sha256": "f6afedadeae6a26cb45487ddb7e881702ee072006a25e80c03aa5db2a6b9afae",
+      "codeSha256": "d9bd39e2e13c29b66c5e8b24e54d9aeaf31a89c1411a74e3fe7cd8d8c8cba043",
+      "notes": "三份拷贝变一份本体index.js+向后兼容跳板(gacha-main/gacha-v3,旧版更新/脚本版/救援照常,跳板验指纹拉本体,拉不到可重试可关闭);发布未完成标记防分段提交拉半成品;稳定版仍v8.5.39不串测试版。设置抽屉展开收起流畅化:时长缩短/动画期降阴影模糊/内容定高免逐帧重排/存档避开动画,连点不卡。卡面数值不变。",
+      "channel": "beta"
+    },
     {
       "version": "8.5.40",
       "date": "2026-12-27",
@@ -129,9 +159,5 @@
       "feature": "删上下滑刷",
       "notes": "上下滑刷整个删掉:收藏页不再有直播沉浸刷屏,只留小红书/列表自选;抽卡结果只留横滑,卡下细调与设置里的抽卡滑动方式入口删掉。正在用直播或沉浸的旧存档自动落回小红书和横滑,分类收藏玩后感美化不动。含8.5.23。"
     }
-  ],
-  "publishing": {
-    "version": "8.5.43",
-    "note": "发布中 v8.5.43 测试版分段提交未完成，旧版不会被公告此版"
-  }
+  ]
 }

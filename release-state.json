@@ -1,8 +1,8 @@
 {
-  "state": "publishing",
+  "state": "complete",
   "version": "8.5.43",
   "stable": "8.5.39",
-  "beta": "8.5.40",
+  "beta": "8.5.43",
   "codeFile": "index.js",
   "shimFiles": [
     "gacha-main.js",
