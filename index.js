@@ -4,8 +4,8 @@
 // 打开酒馆不会自动弹面板；点团子、魔法面板或输入框上方「抽卡」按钮手动打开。
 
 (function () {
-    var VERSION='8.5.45';
-    var CHANGELOG = 'v8.5.44（测试版·通道切换点不动修复）：版本中心稳定版/测试版框以前只有内联点击、没有统一捕获委托兜底，酒馆助手 iframe 里还留着旧版通道函数只写旧标记不写通道选择，点测试版框可能没反应、选不中也更新不了；现在点选走统一委托直达最新通道函数，点下去立刻变红选中+提示+选择落盘记住，按钮内容不被切换中文字冲掉。已经在测试版上（当前版比稳定版新）又从没选过通道的，按已尝新走测试版通道不再被挡死更新；明确选过稳定版的照旧只走稳定版，纯稳定版用户不会被装测试版。稳定版仍 v8.5.39。存档键卡面不变。上一版 v8.5.43（测试版·Gemini审查修复）：副API日志条与备份导入进度条恢复显示，多周目轮数/AI总结手改自动保存，备份周目合并修，380px顶栏样式修，外置图监听进清理表。存档键卡面不变。上一版 v8.5.42（测试版·去重瘦身+分类三栏）：重复函数合并唯一实现删废弃摇签筒/旧小窗，样式合并3表抽屉合成层不卡，巡逻合并低频/fetch改内部队列/热更新无指纹拒绝/存档防抖/备份默认藏Key/Base64图片外置；AI分类极简三栏开始分类+纠错闭环+词表口径。存档键不变卡面不变。上一版 v8.5.41（测试版·架构重构阶段1发布流+抽屉流畅）：仓库三份3.75MB拷贝变一份本体index.js+向后兼容跳板(gacha-main/gacha-v3,旧版更新/脚本版/救援照常拉跳板,跳板验指纹再拉本体,拉不到有重试和关闭不困人);发布加未完成标记,分段提交期间旧版不会拉到半成品,稳定版仍v8.5.39不串测试版;设置抽屉展开收起改流畅动画(时长缩短/动画期降阴影模糊/内容高度固定免每帧重排/存档避开动画),连点不卡。卡面数值不变。上一版 v8.5.40（测试版·架构重构阶段0）：设置抽屉展开收起顺滑动画、箭头旋转内容淡入，连点不卡;更新通道可选稳定版/测试版(设置→版本与备份,默认稳定版不强推测试版,v8.5.39为稳定版);CI自动检查;版本清单归档瘦身。卡面数值不变。上一版 v8.5.39（外部审计合并修·卡面样子不变）：①名字带单引号的卡（如 Alice\'s）点详情/收藏/就玩这张以前会失效、还有被恶意卡名注入的风险，现全部改安全传参；②更新只走 GitHub/jsDelivr 官方线路，第三方镜像全撤，新版代码下载后先验 sha256 指纹对不上拒绝运行；③设置七面板只留一份点击监听，团子在面板打开时不再压住内容；④一堆小毛病：提示条不再改酒馆全局设置、稀有度阈值会刷新、老安卓 WebView 不再因新语法整份加载失败、拖滑杆不误选文字、筛选条有横滑提示、插件目录改名也能更新。含 v8.5.38 五张卡同步等修复，卡宽图区预设滑杆原样。';
+    var VERSION='8.5.46';
+    var CHANGELOG = 'v8.5.46（测试版·六页布局+分类两套+玩后感融合+主题隔离）：分类按规格分⚡直接分/🛠先调准五步，22内置口径按规格更新（旧标签仍在展开词表不删），试分分错提意见同步提示词升版，清空分类常驻可见二次确认保留人工锁；玩后感融合折叠重复环境/自定义，第一周目后可新建下一周目，底部保存横排不挤；顶部与全页跟当前美化，毛绒玩具等每套主题隔离不串绿条/虚线圈/标题色块。抽卡只改布局不改功能卡面，收藏筛选收短，日志改恋爱日记读后感手帐，设置图片自动变高清开关，团子动画去逐帧滤镜重绘+镜像免量布局更流畅。功能全保留只融合布局。稳定版仍v8.5.39。上一版 v8.5.45（测试版·仓库瘦身装得快）：安装包约5.7MB。上一版 v8.5.44（测试版·通道切换点不动修复）：版本中心稳定版/测试版框以前只有内联点击、没有统一捕获委托兜底，酒馆助手 iframe 里还留着旧版通道函数只写旧标记不写通道选择，点测试版框可能没反应、选不中也更新不了；现在点选走统一委托直达最新通道函数，点下去立刻变红选中+提示+选择落盘记住，按钮内容不被切换中文字冲掉。已经在测试版上（当前版比稳定版新）又从没选过通道的，按已尝新走测试版通道不再被挡死更新；明确选过稳定版的照旧只走稳定版，纯稳定版用户不会被装测试版。稳定版仍 v8.5.39。存档键卡面不变。上一版 v8.5.43（测试版·Gemini审查修复）：副API日志条与备份导入进度条恢复显示，多周目轮数/AI总结手改自动保存，备份周目合并修，380px顶栏样式修，外置图监听进清理表。存档键卡面不变。上一版 v8.5.42（测试版·去重瘦身+分类三栏）：重复函数合并唯一实现删废弃摇签筒/旧小窗，样式合并3表抽屉合成层不卡，巡逻合并低频/fetch改内部队列/热更新无指纹拒绝/存档防抖/备份默认藏Key/Base64图片外置；AI分类极简三栏开始分类+纠错闭环+词表口径。存档键不变卡面不变。上一版 v8.5.41（测试版·架构重构阶段1发布流+抽屉流畅）：仓库三份3.75MB拷贝变一份本体index.js+向后兼容跳板(gacha-main/gacha-v3,旧版更新/脚本版/救援照常拉跳板,跳板验指纹再拉本体,拉不到有重试和关闭不困人);发布加未完成标记,分段提交期间旧版不会拉到半成品,稳定版仍v8.5.39不串测试版;设置抽屉展开收起改流畅动画(时长缩短/动画期降阴影模糊/内容高度固定免每帧重排/存档避开动画),连点不卡。卡面数值不变。上一版 v8.5.40（测试版·架构重构阶段0）：设置抽屉展开收起顺滑动画、箭头旋转内容淡入，连点不卡;更新通道可选稳定版/测试版(设置→版本与备份,默认稳定版不强推测试版,v8.5.39为稳定版);CI自动检查;版本清单归档瘦身。卡面数值不变。上一版 v8.5.39（外部审计合并修·卡面样子不变）：①名字带单引号的卡（如 Alice\'s）点详情/收藏/就玩这张以前会失效、还有被恶意卡名注入的风险，现全部改安全传参；②更新只走 GitHub/jsDelivr 官方线路，第三方镜像全撤，新版代码下载后先验 sha256 指纹对不上拒绝运行；③设置七面板只留一份点击监听，团子在面板打开时不再压住内容；④一堆小毛病：提示条不再改酒馆全局设置、稀有度阈值会刷新、老安卓 WebView 不再因新语法整份加载失败、拖滑杆不误选文字、筛选条有横滑提示、插件目录改名也能更新。含 v8.5.38 五张卡同步等修复，卡宽图区预设滑杆原样。';
     var hostWindow = (window.parent && window.parent !== window) ? window.parent : window;
     var hostDoc = hostWindow.document;
     /* 阶段C Base64外置:塔罗背/金框/团子图拆到 assets/gacha-stagec/ 独立静态文件,
@@ -3963,7 +3963,7 @@ var _common66=function(){return reviewSection + xhsSetting139() + mascotSection 
                 }).join('') + '</div>';};
             var _fx66=function(){return fxModeHtml() + _speed66();};
             var _rate66=function(){return rateSlidersHtml();};
-            var _preview66=function(){var _cw873=cardWidth873();return '' +
+            var _preview66=function(){var _cw873=cardWidth873();return '<div data-img-hd846="1" style="margin:0 0 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-weight:700;">图片自动变高清</span><button style="' + S.btn + 'padding:6px 14px;font-size:12.5px;min-height:40px;" onclick="window.__gachaImgHd846()">' + (state.imgHd846 ? '开着，点我关掉' : '关着，点我打开') + '</button><span style="font-size:12px;opacity:.85;flex:1 1 220px;">原理：只给大卡面/详情图做轻锐化+对比饱和增强，不拉伸不裁脸；原图本身糊、压缩丢的细节变不回真高清。流畅优先只增强大图，关了立刻还原。开关记住。</span></div>' +
                 '<div style="margin:0 0 14px;" data-card-size873="1"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-weight:700;">卡面大小 <span id="gacha-card-size-val873">' + _cw873 + 'px</span></span><span style="font-size:12px;opacity:.92;">默认锁定防误触，解锁后点小/中/大、拖滑杆或选图片显示，下面的预览立刻变；选好记住，更新不丢</span><button style="' + S.btn + 'padding:6px 14px;font-size:12.5px;min-height:40px;" onclick="window.__gachaCardSizeLock873()">' + (cardSizeUnlocked873 ? '🔓 已解锁，调完点我锁定' : '🔒 已锁定，点我解锁') + '</button></div><input type="range" min="232" max="'+cardWidthCap904()+'" step="4" value="' + _cw873 + '" ' + (cardSizeUnlocked873 ? '' : 'disabled ') + 'aria-label="卡面大小" style="width:100%;height:40px;touch-action:pan-y;' + (cardSizeUnlocked873 ? '' : 'opacity:.45;pointer-events:none;') + '" oninput="window.__gachaCardWidthPreview873(Number(this.value))" onchange="window.__gachaCardWidth873(Number(this.value))"><div style=\"display:flex;gap:8px;margin-top:2px;\"><button data-card-preset874=\"240\" aria-pressed=\"' + (_cw873===240?'true':'false') + '\" ' + (cardSizeUnlocked873 ? '' : 'disabled ') + 'style=\"' + S.btn + 'flex:1;min-height:44px;padding:8px 4px;font-size:13.5px;touch-action:pan-y;' + (_cw873===240 ? 'background:var(--g-primary,linear-gradient(135deg,#ffab7a,#ff7e8a));color:var(--g-primary-color,#fff);border-color:transparent;' : '') + '' + (cardSizeUnlocked873 ? '' : 'opacity:.45;pointer-events:none;') + '\" onclick=\"window.__gachaCardPreset874(240)\">小卡 240</button><button data-card-preset874=\"276\" aria-pressed=\"' + (_cw873===276?'true':'false') + '\" ' + (cardSizeUnlocked873 ? '' : 'disabled ') + 'style=\"' + S.btn + 'flex:1;min-height:44px;padding:8px 4px;font-size:13.5px;touch-action:pan-y;' + (_cw873===276 ? 'background:var(--g-primary,linear-gradient(135deg,#ffab7a,#ff7e8a));color:var(--g-primary-color,#fff);border-color:transparent;' : '') + '' + (cardSizeUnlocked873 ? '' : 'opacity:.45;pointer-events:none;') + '\" onclick=\"window.__gachaCardPreset874(276)\">中卡 276</button><button data-card-preset874=\"312\" aria-pressed=\"' + (_cw873===312?'true':'false') + '\" ' + (cardSizeUnlocked873 ? '' : 'disabled ') + 'style=\"' + S.btn + 'flex:1;min-height:44px;padding:8px 4px;font-size:13.5px;touch-action:pan-y;' + (_cw873===312 ? 'background:var(--g-primary,linear-gradient(135deg,#ffab7a,#ff7e8a));color:var(--g-primary-color,#fff);border-color:transparent;' : '') + '' + (cardSizeUnlocked873 ? '' : 'opacity:.45;pointer-events:none;') + '\" onclick=\"window.__gachaCardPreset874(312)\">大卡 312</button></div><div style=\"display:flex;justify-content:space-between;font-size:12px;opacity:.75;margin-top:4px;\"><span>滑杆最小 232</span><span>最大 '+cardWidthCap904()+'（不超界）</span></div></div>' + cardImgFitHtml875() + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;" data-plaque-pop880="1"><span style="font-weight:700;">翻牌大卡弹窗</span><span style="font-size:12px;opacity:.92;">御前翻牌/月老/圣诞翻开后弹出的大卡；皇帝翻牌2主屏已是御览，永远不弹</span><button style="' + S.btn + 'padding:6px 14px;font-size:12.5px;min-height:40px;" onclick="window.__gachaPopToggle880()">' + (state.plaquePopOff880 ? '已关，点我打开' : '开着，点我关掉') + '</button></div>' +
                 '<div style="margin:0 0 14px;"><div style="font-weight:700;margin-bottom:8px;">卡面+动效预览（点选立刻看）</div><div data-card-preview873="1" style="width:' + cardCssW873() + ';max-width:88vw;margin:0 0 0 50%;transform:translateX(-50%);box-sizing:border-box;">' + (cards.length ? cardFaceHtml({card:cards[0],rarity:'SSR',_i:0,isNew:false},false) : '') + '</div></div>';};
             var _speed66=function(){return '<div style="margin:0 0 14px;" data-fx-speed="v54"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-weight:700;">动效速度 <span id="gacha-speed-val">' + (state.fxSpeed||1).toFixed(1) + 'x</span></span><span style="font-size:12px;opacity:.92;">默认锁定防误拉，解锁后才能拉</span><button style="' + S.btn + 'padding:6px 14px;font-size:12.5px;" onclick="window.__gachaFxSpeedLock()">' + (fxSpeedUnlocked54 ? '🔓 已解锁，点我锁定' : '🔒 已锁定，点我解锁') + '</button></div><input type="range" min="0.4" max="2.5" step="0.1" value="' + (state.fxSpeed||1) + '" ' + (fxSpeedUnlocked54 ? '' : 'disabled ') + 'style="width:100%;height:36px;touch-action:pan-y;' + (fxSpeedUnlocked54 ? '' : 'opacity:.45;pointer-events:none;') + '" oninput="document.getElementById(\'gacha-speed-val\').textContent=Number(this.value).toFixed(1)+\'x\'" onchange="window.__gachaFxSpeed(Number(this.value))"><div style="margin-top:4px;">快捷：<button style="' + ((state.fxSpeed||1)===0.7 ? S.btnViolet : S.btn) + '" onclick="window.__gachaFxSpeed(0.7,true)">慢（仪式感）</button> <button style="' + ((state.fxSpeed||1)===1 ? S.btnViolet : S.btn) + '" onclick="window.__gachaFxSpeed(1,true)">中</button> <button style="' + ((state.fxSpeed||1)===1.5 ? S.btnViolet : S.btn) + '" onclick="window.__gachaFxSpeed(1.5,true)">快（流畅）</button></div></div>';};
@@ -4164,7 +4164,7 @@ var _common66=function(){return reviewSection + xhsSetting139() + mascotSection 
             if (overlay.dataset) overlay.dataset.gachaVersion = VERSION;
             overlay.setAttribute('style', S.overlay);
             var __panelHtml =
-                '<div id="gacha-modal" data-gacha-version="' + VERSION + '"' + (detailCard ? ' data-detail-mode162="1"' : '') + ' class="gacha-panel-stable'+(tab==='classify'?' gacha-classify213 gacha-classify214':'')+'" data-gacha-theme="' + (state.uiTheme || 'fresh') + '" data-fx-mode="' + (state.fxMode || 'random') + '" style="' + S.modal + ';--g-big-w119:' + _bigW119 + 'px;--g-big-h119:' + (_bigH119 || 0) + 'px' + themeModal() + ';width:min(var(--g-big-w119,540px),100%);max-width:var(--g-big-w119,540px);' + (_bigH119? 'height:min(var(--g-big-h119),calc(100vh - 24px));max-height:min(var(--g-big-h119),calc(100vh - 24px));': '') + (tab==='classify' ? 'display:flex!important;flex-direction:column!important;height:'+(_bigH119?'min('+_bigH119+'px,calc(100vh - 24px))':'calc(100vh - 24px)')+'!important;max-height:calc(100vh - 24px)!important;overflow:hidden!important;padding-bottom:12px!important;' : '') + 'background-color:' + ({night:'#0d1526',toy:'#fdf0f6',sakura:'#ffeef5',peach:'#fff3e6',ink:'#f3ecdb',plush:'#f2f8ec',ocean:'#e8f4ff',jj:'#eef7ea',news:'#f7efdc',ao3:'#ffffff',mag:'#ffffff',nocturne:'#fff0f6',celadon:'#eef6f1',bakery:'#fff6e8',tarotnight:'#171233',po18:'#ffffff',pwall:'#141414',qidian:'#ffffff',tomato:'#fff8f2',twitter:'#ffffff',twitterdark:'#000000',forum:'#f4f6f8',emperor:'#f6f3ec',emperor2:'#171410',yuelao:'#fdf6f3',livea:'#121218',liveb:'#0c0c10',livec:'#faf8f5'}[state.uiTheme] || '#fffdf6') + '!important;">' +
+                '<div id="gacha-modal" data-gacha-version="' + VERSION + '"' + (detailCard ? ' data-detail-mode162="1"' : '') + ' class="gacha-panel-stable'+(tab==='classify'?' gacha-classify213 gacha-classify214':'')+'" data-gacha-theme="' + (state.uiTheme || 'fresh') + '" data-img-hd846="' + (state.imgHd846 ? '1' : '0') + '" data-fx-mode="' + (state.fxMode || 'random') + '" style="' + S.modal + ';--g-big-w119:' + _bigW119 + 'px;--g-big-h119:' + (_bigH119 || 0) + 'px' + themeModal() + ';width:min(var(--g-big-w119,540px),100%);max-width:var(--g-big-w119,540px);' + (_bigH119? 'height:min(var(--g-big-h119),calc(100vh - 24px));max-height:min(var(--g-big-h119),calc(100vh - 24px));': '') + (tab==='classify' ? 'display:flex!important;flex-direction:column!important;height:'+(_bigH119?'min('+_bigH119+'px,calc(100vh - 24px))':'calc(100vh - 24px)')+'!important;max-height:calc(100vh - 24px)!important;overflow:hidden!important;padding-bottom:12px!important;' : '') + 'background-color:' + ({night:'#0d1526',toy:'#fdf0f6',sakura:'#ffeef5',peach:'#fff3e6',ink:'#f3ecdb',plush:'#f2f8ec',ocean:'#e8f4ff',jj:'#eef7ea',news:'#f7efdc',ao3:'#ffffff',mag:'#ffffff',nocturne:'#fff0f6',celadon:'#eef6f1',bakery:'#fff6e8',tarotnight:'#171233',po18:'#ffffff',pwall:'#141414',qidian:'#ffffff',tomato:'#fff8f2',twitter:'#ffffff',twitterdark:'#000000',forum:'#f4f6f8',emperor:'#f6f3ec',emperor2:'#171410',yuelao:'#fdf6f3',livea:'#121218',liveb:'#0c0c10',livec:'#faf8f5'}[state.uiTheme] || '#fffdf6') + '!important;">' +
                     stableNoticeHtml() + '<div class="gacha-head" data-top-a95="1" data-top-fused140="1" style="width:100%;box-sizing:border-box;padding:2px 2px 0;">' + /*v140顶部A数据醒目精修(index95):主题细线小签/标题数字同大/保底细进度线,横幅去掉*/
                         '<div data-top-row141="theme" style="display:flex;align-items:center;gap:8px;min-width:0;width:100%;box-sizing:border-box;">' + (state.uiTheme==='plush' ? '<img decoding="async" src="' + MASCOTS[state.mascot||'a'] + '" style="height:26px;flex:none;">' : '') + '<span data-top-theme95="1" style="display:inline-flex;align-items:center;gap:7px;flex:none;max-width:40%;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11.5px;font-weight:800;letter-spacing:1.5px;color:var(--g-accent,#b03a68);"><i style="display:inline-block;width:14px;height:1px;background:var(--g-accent,#d98aa9);opacity:.65;flex:none;"></i>' + esc(beautyLabel(BEAUTY_THEMES, state.uiTheme || 'fresh') === (state.uiTheme || 'fresh') ? ({emperor:'御前翻牌',yuelao:'月老牵线'}[state.uiTheme] || ((state.customThemes136||[]).filter(function(x){return x.id===state.uiTheme;})[0]||{}).name || '今日翻牌') : beautyLabel(BEAUTY_THEMES, state.uiTheme || 'fresh')) + '</span><span style="flex:1;"></span>' +
                         '<button data-top-small139="memes" style="flex:0 0 auto;white-space:nowrap;letter-spacing:0;min-width:max-content;overflow:visible;border:none;background:transparent;padding:5px 2px;min-height:38px;font-size:13px;cursor:pointer;color:var(--g-sub,#8a6a58);' + (tab === 'memes' ? 'font-weight:900;color:var(--g-accent,#b03a68);text-decoration:underline;text-underline-offset:3px;' : 'font-weight:700;') + '" onclick="window.__gachaTab(\'memes\')">梗池</button><span style="flex:none;color:var(--g-sub,#b8a894);font-size:11px;opacity:.7;">·</span><button data-top-small139="fortune" style="flex:0 0 auto;white-space:nowrap;letter-spacing:0;min-width:max-content;overflow:visible;border:none;background:transparent;padding:5px 2px;min-height:38px;font-size:13px;cursor:pointer;color:var(--g-sub,#8a6a58);' + (tab === 'fortune' ? 'font-weight:900;color:var(--g-accent,#b03a68);text-decoration:underline;text-underline-offset:3px;' : 'font-weight:700;') + '" onclick="window.__gachaTab(\'fortune\')">占卜</button><span style="flex:none;color:var(--g-sub,#b8a894);font-size:11px;opacity:.7;">·</span><button data-top-small139="pet" data-pet-top198="1" style="flex:0 0 auto;white-space:nowrap;letter-spacing:0;min-width:max-content;overflow:visible;border:none;background:transparent;padding:5px 2px;min-height:38px;font-size:13px;cursor:pointer;color:var(--g-sub,#8a6a58);' + (tab === 'pet' ? 'font-weight:900;color:var(--g-accent,#b03a68);text-decoration:underline;text-underline-offset:3px;' : 'font-weight:700;') + '" onclick="window.__gachaTab(\'pet\')">小窝</button>' +
@@ -19448,12 +19448,12 @@ setZone121: function (z) { classifyZone121 = z;}
     var petMirrorCache181={t:0,els:[]};
     function petMirror174(){ var s=PET_SPR167[petCur167.name]; /*v181镜像列表缓存1秒,每帧不查DOM按钮动画流畅*/
       if(Date.now()-petMirrorCache181.t>2000){ petMirrorCache181.t=Date.now(); /*v182镜像缓存2秒减负*/ petMirrorCache181.els=Array.prototype.slice.call(hostDoc.querySelectorAll('[data-pet-mirror170]')); }
-      petMirrorCache181.els.forEach(function(el){ if(!el.isConnected||!el.offsetWidth)return; var _d185=petDims185(); if(el.offsetWidth!==_d185.w||el.offsetHeight!==_d185.h){ el.style.width=_d185.w+'px'; el.style.height=_d185.h+'px'; el._k179=''; } /*v185镜像强制统一大小:小窝和点开的团子一样大*/
+      if(!petMirrorCache181.els.length)return; petMirrorCache181.els.forEach(function(el){ if(!el.isConnected)return; var _d185=petDims185(); if(el._mw846!==_d185.w||el._mh846!==_d185.h){ el._mw846=_d185.w; el._mh846=_d185.h; el.style.width=_d185.w+'px'; el.style.height=_d185.h+'px'; el._k179=''; } /*v185镜像强制统一大小:小窝和点开的团子一样大*/
         if(!s){ if(petCur167.url&&el._k179!=='still'+petCur167.url){ el._k179='still'+petCur167.url; el.innerHTML=''; el.style.backgroundImage='url('+petCur167.url+')'; el.style.backgroundSize='contain'; el.style.backgroundPosition='center bottom'; el.style.backgroundRepeat='no-repeat'; el.style.transform=''; el.style.filter='saturate(.86) brightness(1.04) contrast(.98)'; } return; }
-        var mw=el.offsetWidth||72,mh=el.offsetHeight||80,key=petCur167.name+'|'+petCur167.url+'|'+mw+'x'+mh+'|'+(petCur167.flip?1:0);
+        var mw=el._mw846||72,mh=el._mh846||80,key=petCur167.name+'|'+petCur167.url+'|'+mw+'x'+mh+'|'+(petCur167.flip?1:0);
         if(el._k179!==key){ el._k179=key; var sc=Math.min(mw/352,mh/s[3]),dw=Math.max(1,Math.round(352*sc)),dh=Math.max(1,Math.round(s[3]*sc)),cols=s[2],rows=Math.ceil(s[1]/cols);
           el._dw179=dw; el._dh179=dh; el.style.backgroundImage='none'; el.style.overflow='hidden'; if(!el.style.position)el.style.position='relative'; el.style.filter='';
-          el.innerHTML='<div class="pet-spr-in179" style="position:absolute;left:'+Math.round((mw-dw)/2)+'px;top:'+(mh-dh)+'px;width:'+(dw*cols)+'px;height:'+(dh*rows)+'px;background-image:url('+petCur167.url+');background-size:'+(dw*cols)+'px '+(dh*rows)+'px;background-repeat:no-repeat;will-change:transform;filter:saturate(.86) brightness(1.04) contrast(.98);'+(petCur167.flip?'scale:-1 1;':'')+'"></div>'; }
+          el.innerHTML='<div class="pet-spr-in179" style="position:absolute;left:'+Math.round((mw-dw)/2)+'px;top:'+(mh-dh)+'px;width:'+(dw*cols)+'px;height:'+(dh*rows)+'px;background-image:url('+petCur167.url+');background-size:'+(dw*cols)+'px '+(dh*rows)+'px;background-repeat:no-repeat;will-change:transform;backface-visibility:hidden;'+(petCur167.flip?'scale:-1 1;':'')+'"></div>'; }
         var inn=el.firstChild,f=petCur167.frame%s[1];
         if(inn)inn.style.transform='translate3d('+(-(f%s[2])*(el._dw179||72))+'px,'+(-Math.floor(f/s[2])*(el._dh179||80))+'px,0)';
       }); }
@@ -19468,7 +19468,7 @@ setZone121: function (z) { classifyZone121 = z;}
           petCur167={name:name,frame:0,url:url,flip:!!flip,w:w,h:h,cols:cols,rows:rows};
           el.classList.remove('pet-idle178','pet-nod179','pet-look179','pet-sway179','pet-twinkle179');
           el.style.cssText='position:absolute;left:0;bottom:0;width:'+w+'px;height:'+h+'px;opacity:1;overflow:hidden;background:none;transform:'+(flip?'scaleX(-1)':'')+';';
-          el.innerHTML='<div class="pet-spr-in179" style="position:absolute;left:0;top:0;width:'+(w*cols)+'px;height:'+(h*rows)+'px;background-image:url('+url+');background-size:'+(w*cols)+'px '+(h*rows)+'px;background-repeat:no-repeat;will-change:transform;filter:saturate(.86) brightness(1.04) contrast(.98);transform:translate3d(0,0,0);"></div>'; /*v179颜色校正不发红+transform切帧*/
+          el.innerHTML='<div class="pet-spr-in179" style="position:absolute;left:0;top:0;width:'+(w*cols)+'px;height:'+(h*rows)+'px;background-image:url('+url+');background-size:'+(w*cols)+'px '+(h*rows)+'px;background-repeat:no-repeat;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0);"></div>'; /*v179颜色校正不发红+transform切帧*/
           petMirror174(); if(ready174)ready174(true); };
         im.onload=function(){ if(im.decode)im.decode().then(swap).catch(swap); else swap(); };
         im.onerror=function(){ if(gen174===petGen174&&ready174)ready174(false); }; im.src=url; }); }
@@ -26892,19 +26892,19 @@ save();openPanel();toast('这条记录删了');
         aiDesc独立映射存 classifyV850.aiDesc{标签:说明},零迁移:不改 scheme206 的标签对象,旧 def 仍作兜底。*/
       var VOCAB852 = {
         big: [
-          ['BG', '男主与女性玩家恋爱'], ['BL', '双男主或男性玩家与男主恋爱'], ['GL', '双女主或女性玩家与女主恋爱'],
-          ['多人群像', '2位以上可攻略恋爱对象'], ['系统工具卡', '无恋爱主角的功能/模拟/世界观卡']
+          ['BG', '男女向感情线或明确异性的恋爱互动'], ['BL', '男男向感情线，角色与玩家均为男性设定'], ['GL', '女女向感情线，角色与玩家均为女性设定'],
+          ['多人群像', '包含2名以上核心可互动角色或家族/小队群像'], ['系统工具卡', '非角色扮演的模拟器、跑团主持人、面板或纯功能工具']
         ],
         small: [
-          ['现代都市', '题材', '当前时代都市生活是主舞台才贴'], ['古风', '题材', '古代或架空古代是当前设定才贴'],
-          ['校园', '题材', '学校是重要主舞台才贴,配角上学不算'], ['豪门', '题材', '豪门家族/联姻/继承是主线'],
-          ['职场', '题材', '工作场景与职场关系是主线'], ['仙侠', '题材', '修仙/仙门/飞升设定'],
-          ['末世', '题材', '末日后生存是主舞台'], ['快穿', '题材', '多世界/位面轮换做任务'],
-          ['高冷', '人设', '外表冷淡疏离'], ['病娇', '人设', '病态占有与偏执爱意'],
-          ['温柔', '人设', '体贴包容是主基调'], ['腹黑', '人设', '表面温和内里算计'],
-          ['忠犬', '人设', '忠诚专一围着玩家转'],
-          ['契约婚姻', '关系', '靠协议/契约维系的婚姻关系'], ['青梅竹马', '关系', '自幼相识一起长大'],
-          ['师生', '关系', '老师与学生关系'], ['替身', '关系', '被当作他人替代或白月光替身']
+          ['现代都市', '题材', '现代现实社会背景（职场、日常、都市生活）'], ['校园', '题材', '主舞台在学校/大学才算，背景仅提一句毕业学校不算'],
+          ['温柔', '人设', '性格体贴、耐心包容、情绪稳定的治愈系人设'], ['豪门', '题材', '财阀、世家、总裁、继承权或上流社会背景'],
+          ['甜宠', '玩法', '轻松高糖、偏爱宠溺向，无重度刀子或虐恋'], ['古风', '题材', '古代架空、朝堂宫廷、江湖武侠背景'],
+          ['虐恋', '玩法', '情感拉扯痛苦、误会重重、强悲剧或高虐心向'], ['高冷', '人设', '外冷内热、寡言克制、距离感强的清冷人设'],
+          ['腹黑', '人设', '表面温和有礼、实则城府深沉擅长算计掌控'], ['追妻火葬场', '玩法', '前期轻视/伤害对方，后期悔悟卑微挽回'],
+          ['仙侠', '题材', '修仙、宗门、渡劫、妖魔神仙等东方玄幻设定'], ['青梅竹马', '关系', '自幼相识一起长大、知根知底的羁绊关系'],
+          ['病娇', '人设', '极端占有欲、偏执监控、黑化或强制爱倾向'], ['快穿', '题材', '跨多个世界线、任务系统或穿书穿越设定'],
+          ['师生', '关系', '明确存在导师/教授与学生身份差的关系'], ['民国', '题材', '民国时期、军阀、租界、洋楼等近代背景'],
+          ['自定义·我的标签', '自定义', '用户自定义补充分类，按个人习惯判定']
         ]
       };
       function builtinDesc852(tag) {
@@ -28213,7 +28213,9 @@ save();openPanel();toast('这条记录删了');
           '<div style="display:flex;gap:6px;margin-top:6px;">' +
             '<input id="g851-trial-q" placeholder="或搜角色名试分…" style="' + inpStyle + 'flex:1;min-width:0;padding:6px 10px;font-size:12px;">' +
             '<button onclick="window.__gacha850(\'trialSearch\')" style="' + btnSec + '">搜卡试分</button>' +
-          '</div>';
+          '</div>' +
+          '<div data-clear846="1" style="display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap;"><button onclick="window.__gacha850(\'askClear\')" style="' + btnSec + 'color:' + ACC + ';border-color:' + ACC + ';">🗑 清空分类</button><span style="font-size:11px;color:' + SUB + ';">二次确认 · 默认保留人工锁 ' + ct.manual + ' 张</span></div>' +
+          (s.confirmClearMode ? '<div data-clear-confirm846="1" style="padding:10px;border-radius:11px;border:1px solid ' + ACC + ';background:' + SOFT + ';margin-top:8px;font-size:12px;line-height:1.6;"><div style="font-weight:900;color:' + ACC + ';margin-bottom:6px;">确认清空已有分类？（清完卡池和选池立即同步归零）</div><div style="display:flex;flex-wrap:wrap;gap:6px;"><button onclick="window.__gacha850(\'doClearAi\')" style="' + btnPri + 'min-height:34px;padding:5px 11px;font-size:12px;background:' + ACC + ';">只清 AI 分类（保留人工锁 ' + ct.manual + ' 张）</button><button onclick="window.__gacha850(\'doClearAll\')" style="' + btnSec + 'color:' + ACC + ';border-color:' + ACC + ';">连人工锁一起全清</button><button onclick="window.__gacha850(\'askClear\')" style="' + btnSec + '">取消</button></div></div>' : '');
         }
         /* 试分结果(不写回,满意可采纳) */
         if (s.trialResults && s.trialResults.length) {
@@ -28223,7 +28225,8 @@ save();openPanel();toast('这条记录删了');
               '<div style="color:' + PRI + ';font-weight:800;margin:3px 0;">试分：[' + esc(tr.big || '未定') + '] ' + esc((tr.tags || []).filter(function (t) { return t !== tr.big; }).join(' · ') || '无小标签') + '（把握 ' + (tr.conf || 0) + '%）</div>' +
               '<div style="color:' + SUB + ';font-size:11px;">依据：' + esc(String(tr.reason || '-').slice(0, 25)) + ' · 提示词v' + s.promptVer + (tr.oldTags && tr.oldTags.length ? ' · 当前正式标签：' + esc(tr.oldTags.join('/')) : '') + '</div></div>';
           }).join('') +
-          '<button onclick="window.__gacha850(\'adoptTrial\')" style="' + btnSec + 'width:100%;color:' + PRI + ';border-color:' + PRI + ';">✓ 这几张分得挺准，直接采纳写入卡池</button></div>';
+          '<button onclick="window.__gacha850(\'adoptTrial\')" style="' + btnSec + 'width:100%;color:' + PRI + ';border-color:' + PRI + ';">✓ 这几张分得挺准，直接采纳写入卡池</button>' +
+          '<div data-trial-fb846="1" style="margin-top:8px;padding:9px;border:1px dashed ' + LINE + ';border-radius:10px;"><div style="font-size:12px;font-weight:900;margin-bottom:5px;">✗ 分错了/提意见（同步到提示词，升版前先对比）</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><input id="g846-trial-fb" placeholder="例：只是控制欲强没黑化，不要乱打病娇" style="' + inpStyle + 'flex:1;min-width:160px;"><button onclick="window.__gachaTrialFb846()" style="' + btnPri + 'min-height:36px;padding:6px 12px;font-size:12px;">存入并同步提示词</button></div></div></div>';
         }
         /* 异常+可疑深池合并入口 */
         h += '<div style="margin-top:12px;border-top:1px solid ' + LINE + ';padding-top:10px;">' +
@@ -28284,9 +28287,9 @@ save();openPanel();toast('这条记录删了');
             segRow([['female', '默认女性玩家'], ['male', '默认男性玩家'], ['strict', '不猜进可疑']], s.playerDefault, 'playerDefault') +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;">' +
               '<button onclick="window.__gacha850(\'toggleSkipOwn\')" style="' + btnSec + (state.classifySkipOwn211 ? 'border-color:' + PRI + ';color:' + PRI + ';' : '') + '">跳过酒馆自带标签:' + (state.classifySkipOwn211 ? '开' : '关') + (ct.skippedOwn ? '(' + ct.skippedOwn + '张)' : '') + '</button>' +
-              (!runState850.active ? '<button onclick="window.__gacha850(\'askClear\')" style="' + btnSec + 'color:' + ACC + ';">🗑 清空分类</button>' : '') +
+              '<span style="font-size:11px;color:' + SUB + ';">清空分类在上方常驻入口</span>' +
             '</div>';
-          if (s.confirmClearMode && !runState850.active) {
+          if (false && s.confirmClearMode && !runState850.active) { /*v846确认框已常驻上方,不重复*/
             h += '<div style="padding:10px;border-radius:11px;border:1px solid ' + ACC + ';background:' + SOFT + ';margin-top:10px;font-size:12px;line-height:1.6;">' +
               '<div style="font-weight:900;color:' + ACC + ';margin-bottom:6px;">确认清空已有分类？（清完卡池和选池立即同步归零）</div>' +
               '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
@@ -29293,6 +29296,9 @@ save();openPanel();toast('这条记录删了');
         });
         h += chipMR('＋ ' + runLabelMR(nextN) + '新写', curN === nextN && !runs.some(function (r) { return r.n === curN; }),
             fn + '(' + nextN + ')', 'data-run-cap-mr="new"');
+        if (curN === nextN && !runs.some(function (r) { return r.n === curN; })) {
+            h += chipMR('＋ ' + runLabelMR(nextN + 1) + '新写', false, fn + '(' + (nextN + 1) + ')', 'data-run-cap-mr="new-next"');
+        } /*v846第一周目未保存时也能新建下一周目,切换时当前草稿先落盘*/
         h += '<span style="font-size:11.5px;opacity:.65;">全部选填，点已选的星/印章/心情可取消</span></div>';
         return h;
     }
@@ -29312,8 +29318,8 @@ save();openPanel();toast('这条记录删了');
         var h = '<div data-run-fields-mr="' + mode + '">';
         h += '<div style="' + lab + '">印章（单选，再点取消）</div><div style="display:flex;flex-wrap:wrap;gap:6px;">' +
             stampOptionsMR().map(function (s) { return chipMR(s, d.stamp === s, stampFn + '(' + jsArg(s) + ')', 'data-stamp-mr="' + esc(s) + '"'); }).join('') + '</div>';
-        h += '<div style="display:flex;gap:8px;margin-top:8px;"><input id="gacha-' + pre + '-stamp-custom-mr" data-stamp-custom-mr="1" maxlength="16" placeholder="自定义印章，比如：封神" style="' + inp + '">' +
-            '<button type="button" style="flex:none;min-height:40px;padding:8px 14px;border:none;border-radius:10px;background:var(--g-primary,#e86a9a);color:var(--g-primary-color,#fff);font-weight:900;cursor:pointer;" onclick="' + addFn + '(\'stamp\')">加上</button></div>';
+        h += '<details data-review-more846="stamp" style="margin-top:6px;"><summary style="cursor:pointer;font-size:12px;font-weight:800;opacity:.75;">▸ 自定义印章</summary><div style="display:flex;gap:8px;margin-top:8px;"><input id="gacha-' + pre + '-stamp-custom-mr" data-stamp-custom-mr="1" maxlength="16" placeholder="自定义印章，比如：封神" style="' + inp + '">' +
+            '<button type="button" style="flex:none;min-height:40px;padding:8px 14px;border:none;border-radius:10px;background:var(--g-primary,#e86a9a);color:var(--g-primary-color,#fff);font-weight:900;cursor:pointer;" onclick="' + addFn + '(\'stamp\')">加上</button></div></details>';
         if (d.stamp === '暂不合口味' || (d.excluded && d.excluded.length)) {
             h += '<div data-excluded-mr="1"><div style="' + lab + '">暂不合口味 · 哪里不对味（多选）</div><div style="display:flex;flex-wrap:wrap;gap:6px;">' +
                 excludedOptionsMR().concat(cleanListMR((d.excluded || []).filter(function (x) { return REVIEW_EXCLUDED_MR.indexOf(x) < 0; }), 24, 16))
@@ -29323,15 +29329,15 @@ save();openPanel();toast('这条记录删了');
         }
         h += '<div style="' + lab + '">标签（多选）</div><div style="display:flex;flex-wrap:wrap;gap:6px;">' +
             tagOptionsMR().map(function (s) { return chipMR(s, (d.tags || []).indexOf(s) >= 0, tagFn + '(' + jsArg(s) + ')', 'data-tag-mr="' + esc(s) + '"'); }).join('') + '</div>';
-        h += '<div style="display:flex;gap:8px;margin-top:8px;"><input id="gacha-' + pre + '-tag-custom-mr" maxlength="16" placeholder="自定义标签，比如：宿命感" style="' + inp + '">' +
-            '<button type="button" style="flex:none;min-height:40px;padding:8px 14px;border:none;border-radius:10px;background:var(--g-primary,#e86a9a);color:var(--g-primary-color,#fff);font-weight:900;cursor:pointer;" onclick="' + addFn + '(\'tag\')">加上</button></div>';
-        h += '<div style="' + lab + '">这一周目环境（自动抓，可微调）</div>' +
+        h += '<details data-review-more846="tag" style="margin-top:6px;"><summary style="cursor:pointer;font-size:12px;font-weight:800;opacity:.75;">▸ 自定义标签</summary><div style="display:flex;gap:8px;margin-top:8px;"><input id="gacha-' + pre + '-tag-custom-mr" maxlength="16" placeholder="自定义标签，比如：宿命感" style="' + inp + '">' +
+            '<button type="button" style="flex:none;min-height:40px;padding:8px 14px;border:none;border-radius:10px;background:var(--g-primary,#e86a9a);color:var(--g-primary-color,#fff);font-weight:900;cursor:pointer;" onclick="' + addFn + '(\'tag\')">加上</button></div></details>';
+        h += '<details data-review-env846="1" style="margin-top:12px;border-top:1px dashed var(--g-row-border,#e6d7c2);padding-top:8px;"><summary style="cursor:pointer;font-size:13px;font-weight:800;letter-spacing:1px;color:var(--g-accent,#c94a6e);">▸ 这一周目用的（自动记，点开微调）</summary>' +
             '<div data-env-auto-mr="1" style="font-size:12.5px;line-height:1.7;opacity:.8;">模型：' + esc(auto.model || '没读到') + ' · 预设：' + esc(auto.preset || '没读到') + ' · 站子：' + esc(auto.station || '没读到') + '（上面「这一条当时用的」可改）</div>' +
             '<label style="display:block;font-size:11.5px;font-weight:900;margin-top:6px;">聊了多少轮<span style="display:block;font-weight:600;opacity:.7;">' + (autoRounds ? '自动：' + autoRounds + ' 楼，可改' : '没读到，可手填') + '</span>' +
             '<input oninput="' + autoFn + '" id="gacha-' + pre + '-env-rounds-mr" type="number" min="0" max="99999" inputmode="numeric" placeholder="轮数（选填）" value="' + esc(d.rounds || autoRounds || '') + '" style="' + inp + 'width:100%;"></label>';
         h += '<div style="' + lab + '">AI 总结一句</div>' +
             '<div style="display:flex;gap:8px;align-items:stretch;"><input oninput="' + autoFn + '" id="gacha-' + pre + '-ai-summary-mr" maxlength="200" placeholder="点右边让 AI 用一句话总结这一周目，也可自己写" value="' + esc(d.aiSummary || '') + '" style="' + inp + '">' +
-            '<button type="button" data-ai-summary-btn-mr="1" ' + (aiSummaryBusyMR ? 'disabled ' : '') + 'style="flex:none;min-height:40px;padding:8px 14px;border:none;border-radius:10px;background:var(--g-primary,#e86a9a);color:var(--g-primary-color,#fff);font-weight:900;cursor:pointer;' + (aiSummaryBusyMR ? 'opacity:.55;' : '') + '" onclick="' + aiFn + '()">' + (aiSummaryBusyMR ? '总结中…' : 'AI总结一句') + '</button></div>';
+            '<button type="button" data-ai-summary-btn-mr="1" ' + (aiSummaryBusyMR ? 'disabled ' : '') + 'style="flex:none;min-height:40px;padding:8px 14px;border:none;border-radius:10px;background:var(--g-primary,#e86a9a);color:var(--g-primary-color,#fff);font-weight:900;cursor:pointer;' + (aiSummaryBusyMR ? 'opacity:.55;' : '') + '" onclick="' + aiFn + '()">' + (aiSummaryBusyMR ? '总结中…' : 'AI总结一句') + '</button></div></details>';
         h += '</div>';
         return h;
     }
@@ -29943,6 +29949,141 @@ save();openPanel();toast('这条记录删了');
         setJournalRunFilter: function (n) { journalRunFilterMR = Math.max(0, parseInt(n, 10) || 0); },
         draft: function () { return reviewDraft; }, winDraft: function () { return winDraftMR(); }, state: state
     };
+
+    /* ===== v8.5.46 分类两套/主题隔离/玩后感融合收尾层(只融合布局,不删入口) ===== */
+    (function () {
+        var THEMES846 = {
+            fresh:['linear-gradient(175deg,#fffef9,#fdf6ec)','#3d3a33','#2e8b6e','rgba(140,190,165,.5)'],
+            plush:['linear-gradient(175deg,#fffaf4,#ffeede)','#4a4238','#d98a4c','rgba(240,190,150,.6)'],
+            toy:['linear-gradient(175deg,#fff5fa,#fdf0f6)','#5a4252','#e56b9a','rgba(240,170,205,.7)'],
+            night:['linear-gradient(175deg,#22304f,#0d1526)','#eef2ff','#e8b34b','rgba(150,175,255,.35)'],
+            peach:['linear-gradient(175deg,#fff8f0,#ffe9d6)','#5a4632','#e08a4c','rgba(255,180,120,.55)'],
+            sakura:['linear-gradient(175deg,#fff5f8,#ffe3ee)','#5a3a44','#c84b76','rgba(255,160,190,.55)'],
+            ink:['linear-gradient(175deg,#f7f3e8,#ece2cc)','#3a3428','#8a6d3b','rgba(140,120,80,.5)'],
+            ocean:['linear-gradient(175deg,#eef7ff,#d9ecff)','#2c4258','#3a7bd5','rgba(110,170,230,.5)'],
+            ao3:['#ffffff','#2a2a2a','#990000','#d8d8d8'],
+            jj:['linear-gradient(175deg,#f4fbf2,#e8f5e2)','#2f4a2c','#1d7a43','rgba(120,190,110,.55)'],
+            mag:['#ffffff','#111111','#111111','#111111'],
+            news:['linear-gradient(175deg,#fbf6ea,#f3ead6)','#2b2620','#26221c','rgba(90,75,55,.55)'],
+            nocturne:['linear-gradient(175deg,#fff5f9,#ffe0ee)','#5c2f45','#c94a7a','rgba(237,168,198,.65)'],
+            celadon:['linear-gradient(175deg,#f4faf6,#e2f0e8)','#2f4a3e','#4a8a6e','rgba(127,181,152,.55)'],
+            bakery:['linear-gradient(175deg,#fffaf0,#ffedd2)','#5a4632','#c47a2e','rgba(238,194,127,.6)'],
+            tarotnight:['linear-gradient(175deg,#2a1d55,#171233)','#f6ecd2','#c9a24f','rgba(201,162,79,.5)'],
+            po18:['linear-gradient(175deg,#fffaf7,#f7e8e2)','#4a322c','#b85c4a','rgba(216,160,142,.6)'],
+            pwall:['linear-gradient(175deg,#232323,#141414)','#f2ead8','#e8a33d','rgba(232,163,61,.55)'],
+            qidian:['#ffffff','#333333','#d84a35','#e8e0da'],
+            tomato:['linear-gradient(175deg,#fffaf5,#ffe9dc)','#4a3428','#e85d1f','rgba(240,118,58,.5)'],
+            twitter:['#ffffff','#0f1419','#1d9bf0','#e3e8ec'],
+            twitterdark:['#000000','#e7e9ea','#1d9bf0','rgba(29,155,240,.45)'],
+            forum:['linear-gradient(175deg,#ffffff,#eef2f6)','#2c3a48','#5a7a9a','rgba(90,122,154,.45)'],
+            emperor:['linear-gradient(180deg,#f6f3ec,#ede7da)','#24211b','#8a6d3b','rgba(164,144,108,.42)'],
+            emperor2:['linear-gradient(180deg,#211d17,#171410)','#f6efe0','#d6c6a3','rgba(224,192,122,.5)'],
+            yuelao:['linear-gradient(180deg,#fdf6f3,#f7e6e0)','#3a2a2c','#b04a56','rgba(190,130,130,.5)'],
+            xmas:['linear-gradient(180deg,#fdf8f0,#f3e8d8)','#3a2e2a','#7a2e2e','rgba(176,138,74,.5)']
+        };
+        function themeCss846() {
+            var css = '';
+            Object.keys(THEMES846).forEach(function (t) {
+                var v = THEMES846[t], m = '#gacha-modal[data-gacha-theme="' + t + '"]';
+                css += m + '{background:' + v[0] + '!important;color:' + v[1] + '!important;border-color:' + v[3] + '!important;}' +
+                    m + ' .gacha-head,' + m + ' .gacha-tabbar{background:transparent!important;background-image:none!important;border-color:' + v[3] + '!important;box-shadow:none!important;}' +
+                    m + ' .gacha-head-title{background:none!important;background-image:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:' + v[2] + '!important;text-shadow:none!important;}' +
+                    m + ' [data-top-theme95]{color:' + v[2] + '!important;}' +
+                    m + ' .gacha-theme-banner{display:none!important;}';
+            });
+            /* 虚线圈/缝边只属于毛绒玩具与毛绒团子,其余主题不许串入 */
+            css += '#gacha-modal:not([data-gacha-theme="toy"]):not([data-gacha-theme="plush"]) .gacha-head{border-style:solid!important;outline:none!important;}' +
+                '#gacha-modal[data-gacha-theme="toy"] .gacha-head,#gacha-modal[data-gacha-theme="plush"] .gacha-head{border-bottom:2px dashed rgba(229,107,154,.45)!important;}';
+            return css;
+        }
+        try {
+            var st846 = gStyleProxyB(); st846.id = 'gacha-theme-isolation846'; st846.textContent = themeCss846(); gStyleMountB(st846);
+        } catch (e) {}
+        hostWindow.__gachaThemes846 = THEMES846;
+
+        hostWindow.__gachaImgHd846 = function () { state.imgHd846 = !state.imgHd846; save(); openPanel(); toast(state.imgHd846 ? '图片高清增强已开（只增强大图）' : '图片高清增强已关，已还原'); };
+        try {
+            var hd846 = gStyleProxyB(); hd846.id = 'gacha-img-hd846';
+            hd846.textContent = '#gacha-modal[data-img-hd846="1"] img.gacha-card-img,#gacha-modal[data-img-hd846="1"] img[data-draw-img164],#gacha-modal[data-img-hd846="1"] img[data-detail-face198]{filter:contrast(1.07) saturate(1.09) brightness(1.02);image-rendering:auto;}' +
+                '#gacha-modal[data-gacha-theme="toy"] button{border-style:solid!important;}' +
+                '#gacha-modal[data-gacha-theme="toy"] #gacha-close-btn{border-style:solid!important;background:#fff7fb!important;color:#c2437d!important;}' +
+                /* 六页具体布局:抽卡/收藏收短(只布局),日志恋爱日记手帐纸面 */ +
+                '#gacha-modal .gacha-head{padding-top:10px!important;padding-bottom:8px!important;}' +
+                '#gacha-modal .gacha-tabbar button{min-height:40px!important;padding-top:6px!important;padding-bottom:6px!important;}' +
+                '#gacha-modal [data-journal-entry121]{background-image:repeating-linear-gradient(transparent,transparent 27px,rgba(160,120,90,.14) 28px);border-radius:14px!important;}' +
+                '#gacha-modal [data-journal-text145]{font-family:Georgia,"Songti SC","Noto Serif SC",serif;line-height:1.9;}' +
+                '#gacha-modal [data-journal121] button{min-height:38px!important;}' +
+                '#gacha-modal [data-chip144]{min-height:36px!important;}';
+            gStyleMountB(hd846);
+        } catch (e) {}
+        /* 分类两套:直接分(栏1为主) / 先调准五步(词表→试分→提示词→深池→纠错),其余入口全保留 */
+        if (!state.classifyMode846) state.classifyMode846 = 'quick';
+        hostWindow.__gachaClassifyMode846 = function (mode) {
+            state.classifyMode846 = mode === 'tune' ? 'tune' : 'quick'; save(); openPanel();
+        };
+        hostWindow.__gachaClassifyStep846 = function (step) {
+            state.classifyMode846 = 'tune'; save();
+            if (step === 3) { try { hostWindow.__gacha850('panel', 'prompt'); } catch (e) { openPanel(); } return; }
+            openPanel();
+            setTimeout(function () {
+                try {
+                    var body = hostDoc.getElementById('g851-scroll-body');
+                    var sel = step === 1 ? '[data-col852="3"]' : step === 5 ? '[data-col852="2"]' : '[data-col852="1"]';
+                    var el = hostDoc.querySelector(sel);
+                    if (el && body) body.scrollTop = Math.max(0, el.offsetTop - body.offsetTop - 4);
+                    else if (el) el.scrollIntoView();
+                } catch (e) {}
+            }, 60);
+        };
+        hostWindow.__gachaTrialFb846 = function () {
+            var inp = hostDoc.getElementById('g846-trial-fb');
+            var v = inp ? String(inp.value || '').trim() : '';
+            if (!v) { toast('先写一句分错意见', 'warning'); if (inp) inp.focus(); return; }
+            state.classifyMode846 = 'tune'; save(); openPanel();
+            setTimeout(function () {
+                var fb = hostDoc.getElementById('g850-fb-input');
+                if (fb) { fb.value = v; }
+                try { hostWindow.__gacha850('feedback'); } catch (e) {}
+            }, 80);
+        };
+        var origClassify846 = classifyHtml121;
+        classifyHtml121 = function (cards) {
+            var html = origClassify846(cards);
+            try {
+                var mode = state.classifyMode846 === 'tune' ? 'tune' : 'quick';
+                var card = 'flex:1;min-width:0;text-align:left;border:1.5px solid var(--g-row-border,#e6d7c2);background:var(--g-panel-card,#fff);color:inherit;border-radius:12px;padding:10px 12px;cursor:pointer;font-family:inherit;';
+                var on = 'border-color:var(--g-accent,#990000);box-shadow:inset 0 0 0 1px var(--g-accent,#990000);';
+                var head = '<div data-classify-mode846="' + mode + '" style="display:flex;gap:8px;margin:2px 0 10px;">' +
+                    '<button onclick="window.__gachaClassifyMode846(\'quick\')" style="' + card + (mode === 'quick' ? on : '') + '"><b>⚡ 直接分</b><div style="font-size:11.5px;opacity:.75;margin-top:2px;">一键分未分类，拿不准进深池复核</div></button>' +
+                    '<button onclick="window.__gachaClassifyMode846(\'tune\')" style="' + card + (mode === 'tune' ? on : '') + '"><b>🛠 先调准</b><div style="font-size:11.5px;opacity:.75;margin-top:2px;">词表口径 → 试分三张 → 提示词升版</div></button></div>';
+                if (mode === 'tune') {
+                    var steps = [[1,'1 词表与内置口径'],[2,'2 试分三张+纠错'],[3,'3 提示词'],[4,'4 可疑深池'],[5,'5 规则纠错']];
+                    head += '<div data-classify-steps846="1" style="display:flex;gap:5px;overflow-x:auto;padding-bottom:8px;margin-bottom:2px;">' + steps.map(function (x) {
+                        return '<button onclick="window.__gachaClassifyStep846(' + x[0] + ')" style="flex:none;border:1px solid var(--g-row-border,#e6d7c2);background:var(--g-panel-card,#fff);color:inherit;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">' + x[1] + '</button>';
+                    }).join('') + '</div>' +
+                    '<style>[data-classify-3col852] #g851-scroll-body{display:flex;flex-direction:column}[data-classify-3col852] [data-col852="3"]{order:-2}[data-classify-3col852] [data-col852="1"]{order:-1}</style>';
+                } else {
+                    head += '<style>[data-classify-3col852] [data-col852="2"],[data-classify-3col852] [data-col852="3"]{display:none}</style>' +
+                    '<div style="font-size:11.5px;opacity:.72;margin:-4px 0 8px;">纠错闭环与词表在「🛠 先调准」里，功能都在；清空分类在下方常驻。</div>';
+                }
+                html = html.replace('<div id="g851-scroll-body"', head + '<div id="g851-scroll-body"');
+            } catch (e) {}
+            return html;
+        };
+
+        /* 玩后感底部保存横排不挤:按钮组 flex-wrap + 最小宽,文字不竖排 */
+        var origReview846 = playReviewHtml;
+        playReviewHtml = function (card) {
+            var html = origReview846(card);
+            try {
+                html = html.replace('<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px;">',
+                    '<div data-review-foot846="1" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">');
+                html = html.replace(/data-save-primary856="1" style="flex:1;/g, 'data-save-primary856="1" style="flex:1 1 150px;min-width:150px;');
+            } catch (e) {}
+            return html;
+        };
+    })();
+
 
  console.log('[角色卡抽卡] v' + VERSION + ' 已加载，读到 ' + cardsAtLoad.length + ' 张角色卡');
     /* v92: 打开酒馆什么都不弹——不弹面板、不出更新小条、不 toast。
