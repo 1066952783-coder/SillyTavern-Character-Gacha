@@ -23,5 +23,5 @@
     "test:channel": "node tests/channel-912.js",
     "test:bridge": "node tests/bridge-948.js"
   },
-  "version": "8.5.39"
+  "version": "8.5.49"
 }

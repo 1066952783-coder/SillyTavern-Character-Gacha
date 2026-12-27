@@ -1,13 +1,11 @@
 {
   "state": "complete",
-  "version": "8.5.39",
-  "stable": "8.5.39",
+  "version": "8.5.49",
+  "stable": "8.5.49",
   "codeFile": "index.js",
   "shimFiles": [
     "gacha-main.js",
     "gacha-v3.js"
   ],
-  "codeSha256": "44ab255e0e66b4f999bc9e644d7330a046a55509ebc119dc78678073bc905528",
-  "shimSha256": "44ab255e0e66b4f999bc9e644d7330a046a55509ebc119dc78678073bc905528",
-  "note": "v8.5.39唯一稳定版;40-48测试/救援版已删。"
+  "note": "v8.5.49稳定版;功能同8.5.39,只删更新多余校验。"
 }

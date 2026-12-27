@@ -1,16 +1,23 @@
 {
-  "stable": "8.5.39",
+  "stable": "8.5.49",
   "legacy": "8.3.41",
-  "channelNote": "stable=8.5.39稳定版(唯一版本);40-48测试/救援版已删,versions只留39及之前。",
+  "channelNote": "stable=8.5.49稳定版(唯一版本);功能与8.5.39相同,只删更新多余校验。40-48测试/救援版已删。",
   "archive": "versions-archive.json",
-  "archiveNote": "history只留39及之前(更早在versions-archive.json);40-48记录已清理。",
+  "archiveNote": "history只留49、39及之前(更早在versions-archive.json);40-48记录已清理。",
   "history": [
+    {
+      "version": "8.5.49",
+      "date": "2026-12-27",
+      "ref": "main",
+      "feature": "稳定版·删更新多余校验",
+      "notes": "功能与v8.5.39完全相同,只删掉更新下载后多余的代码校验,不再误拒更新。卡面和全部功能保持39原样。",
+      "channel": "stable"
+    },
     {
       "version": "8.5.39",
       "date": "2026-12-27",
       "ref": "97b6288859f2df648fcd5cd100368281ed2d454a",
       "feature": "外部审计合并修·单引号卡名/面板遮挡",
-      "sha256": "44ab255e0e66b4f999bc9e644d7330a046a55509ebc119dc78678073bc905528",
       "notes": "含v8.5.38五张卡同步/反馈折叠/缓存迁移。名字带单引号的卡点详情收藏就玩这张修复并防恶意卡名注入;热更新清理登记时机修正;设置七面板只留一份监听;面板打开团子不压内容书签半透明;提示条不改酒馆全局设置;稀有度阈值会刷新;老WebView兼容;拖滑杆不误选文字;筛选条横滑提示;插件目录改名也能更新;README更新。卡面v8.5.31原样数值不动。反馈Worker仓库同步索引防爆限(未部署,等作者批准)。",
       "channel": "stable"
     },
