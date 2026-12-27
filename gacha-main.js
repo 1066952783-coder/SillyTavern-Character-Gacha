@@ -3,8 +3,8 @@
 // 它先确认本体版本与 sha256 指纹都对，再运行本体；拉不到会出重试/关闭按钮，
 // 当前正在用的版本不动，不会把人困住。新版（8.5.41+）直接拉 index.js，不经跳板。
 (function () {
-    var VERSION='8.5.44';
-    var CODE_SHA911 = '7c1e078e7f8dff633e403d20d41fe1d7e1f4482cd35ecc99294b07a6e85dbb69';
+    var VERSION='8.5.45';
+    var CODE_SHA911 = '977317416c370a9857169917c97db7a77b43936e82d375173d3b029293a6faa8';
     var hostWindow = (window.parent && window.parent !== window) ? window.parent : window;
     var hostDoc = hostWindow.document;
     try { hostWindow.__gachaShim911 = { version: VERSION, codeSha256: CODE_SHA911, codeFile: 'index.js' }; } catch (e) {}
