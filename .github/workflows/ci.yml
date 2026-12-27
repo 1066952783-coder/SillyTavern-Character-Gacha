@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # jsdom 31 需要 Node ^22.22.2 || ^24.15.0 || >=26
+          node-version: 24
+          cache: npm
+      # 插件本体零依赖；npm ci 只装回归测试用的 jsdom（devDependency）
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      # 三份 JS + worker 语法检查、版本清单一致性、worker 单测、v902 常驻回归
+      - run: npm test
