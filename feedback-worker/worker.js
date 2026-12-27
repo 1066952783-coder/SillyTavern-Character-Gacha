@@ -6,7 +6,40 @@ const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, header
 async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s))); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 const clean = (v, n) => String(v == null ? '' : v).slice(0, n).trim();
 function receipt() { const c = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; const a = new Uint8Array(6); crypto.getRandomValues(a); for (const x of a) s += c[x % c.length]; return 'FB-' + s; }
+function messagesOf(rec){ if(Array.isArray(rec.messages)&&rec.messages.length) return rec.messages; const m=[{role:'player',content:rec.content||'',at:rec.created||Date.now()}]; if(rec.reply) m.push({role:'author',content:rec.reply,at:rec.updated||rec.created||Date.now()}); return m; }
 const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+// v909 索引摘要:后台列表只读 fb:index 一次,不再逐条 get(N+1 会爆免费层 50 子请求)。
+// 详情走 /admin/api/item 单条读。索引在提交/回复时维护;老数据无索引时首次列表扫一遍建好。
+function summaryOf(rec) {
+  const msgs = messagesOf(rec);
+  return { receipt: rec.receipt, created: rec.created, updated: rec.updated || rec.created, type: rec.type,
+    content: String(rec.content || '').slice(0, 500), nickname: rec.nickname || '', contact: rec.contact || '',
+    version: rec.version || '', theme: rec.theme || '', screen: rec.screen || '', page: rec.page || '',
+    status: rec.status, reply: rec.reply || '', msgCount: msgs.length,
+    lastRole: msgs.length ? msgs[msgs.length - 1].role : 'player' };
+}
+async function readIndex(env) {
+  const raw = await env.FB_KV.get('fb:index');
+  if (raw) { try { const d = JSON.parse(raw); if (Array.isArray(d)) return d; } catch (e) {} }
+  return null;
+}
+async function upsertIndex(env, rec) {
+  let idx = await readIndex(env);
+  if (!idx) idx = [];
+  const sum = summaryOf(rec);
+  const at = idx.findIndex(x => x.receipt === rec.receipt);
+  if (at >= 0) idx[at] = sum; else idx.push(sum);
+  idx.sort((a, b) => (b.updated || b.created) - (a.updated || a.created));
+  await env.FB_KV.put('fb:index', JSON.stringify(idx.slice(0, 1000)));
+}
+async function buildIndex(env) {
+  const list = await env.FB_KV.list({ prefix: 'fb:item:', limit: 200 });
+  const idx = [];
+  for (const k of list.keys) { const v = await env.FB_KV.get(k.name); if (v) { try { idx.push(summaryOf(JSON.parse(v))); } catch (e) {} } }
+  idx.sort((a, b) => (b.updated || b.created) - (a.updated || a.created));
+  await env.FB_KV.put('fb:index', JSON.stringify(idx.slice(0, 1000)));
+  return idx;
+}
 
 export default {
   async fetch(req, env) {
@@ -39,9 +72,10 @@ export default {
           nickname: clean(body.nickname, 40), contact: clean(body.contact, 80),
           version: clean(body.version, 20), theme: clean(body.theme, 60),
           page: clean(body.page, 40), screen: clean(body.screen, 30),
-          status: 'unread', reply: '', queryHash: await sha(clean(body.queryKey, 120))
+          status: 'unread', reply: '', messages: [{ role: 'player', content, at: Date.now() }], updated: Date.now(), queryHash: await sha(clean(body.queryKey, 120))
         };
         await env.FB_KV.put('fb:item:' + rc, JSON.stringify(rec));
+        await upsertIndex(env, rec);
         await env.FB_KV.put(idemKey, rc, { expirationTtl: 86400 * 30 });
         await env.FB_KV.put(rlKey, String(used + 1), { expirationTtl: 7200 });
         return json({ ok: true, receipt: rc });
@@ -53,7 +87,31 @@ export default {
         if (!raw) return json({ ok: false, error: '找不到这条反馈' }, 404);
         const rec = JSON.parse(raw);
         if (rec.queryHash !== await sha(url.searchParams.get('key') || '')) return json({ ok: false, error: '查询密钥不对' }, 403);
-        return json({ ok: true, receipt: rec.receipt, status: rec.status, reply: rec.reply || '', created: rec.created });
+        const msgs = messagesOf(rec);
+        const lastAuthor = [...msgs].reverse().find(x => x.role === 'author');
+        return json({ ok: true, receipt: rec.receipt, status: rec.status, reply: lastAuthor ? lastAuthor.content : (rec.reply || ''), messages: msgs, created: rec.created, updated: rec.updated || rec.created });
+      }
+      const mr = url.pathname.match(/^\/feedback\/(FB-[A-Z0-9]{6})\/reply$/);
+      if (req.method === 'POST' && mr) {
+        const body = await req.json().catch(() => null);
+        if (!body) return json({ ok: false, error: '提交无效' }, 400);
+        const raw = await env.FB_KV.get('fb:item:' + mr[1]);
+        if (!raw) return json({ ok: false, error: '找不到这条反馈' }, 404);
+        const rec = JSON.parse(raw);
+        if (rec.queryHash !== await sha(clean(body.key, 120))) return json({ ok: false, error: '查询密钥不对' }, 403);
+        const content = clean(body.content, 2000);
+        if (content.length < 1) return json({ ok: false, error: '写一句再发' }, 400);
+        rec.messages = messagesOf(rec);
+        const idem = clean(body.idem, 80);
+        rec.idems = Array.isArray(rec.idems) ? rec.idems : [];
+        if (idem && rec.idems.includes(idem)) return json({ ok: true, receipt: rec.receipt, messages: rec.messages, duplicate: true });
+        if (rec.messages.length >= 200) return json({ ok: false, error: '这一串聊太长啦，新开一条反馈吧' }, 400);
+        rec.messages.push({ role: 'player', content, at: Date.now() });
+        if (idem) rec.idems = [...rec.idems.slice(-19), idem];
+        rec.status = 'unread'; rec.updated = Date.now();
+        await env.FB_KV.put('fb:item:' + rec.receipt, JSON.stringify(rec));
+        await upsertIndex(env, rec);
+        return json({ ok: true, receipt: rec.receipt, messages: rec.messages, status: rec.status, updated: rec.updated });
       }
 
       if (url.pathname === '/' && req.method === 'GET') {
@@ -66,11 +124,22 @@ export default {
         if (!env.ADMIN_TOKEN || req.headers.get('Authorization') !== 'Bearer ' + env.ADMIN_TOKEN)
           return json({ ok: false, error: '管理员令牌不对' }, 403);
         if (url.pathname === '/admin/api/list') {
-          const list = await env.FB_KV.list({ prefix: 'fb:item:', limit: 200 });
-          const items = [];
-          for (const k of list.keys) { const v = await env.FB_KV.get(k.name); if (v) { const r = JSON.parse(v); delete r.queryHash; items.push(r); } }
-          items.sort((a, b) => b.created - a.created);
-          return json({ ok: true, items });
+          let idx = await readIndex(env);
+          if (!idx) idx = await buildIndex(env); // 老数据首次建索引,之后列表只读一次
+          const limit = Math.max(1, Math.min(200, parseInt(url.searchParams.get('limit') || '100', 10) || 100));
+          const offset = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10) || 0);
+          const items = idx.slice(offset, offset + limit).map(x => ({ ...x, messages: [] }));
+          return json({ ok: true, items, total: idx.length, offset, limit,
+            nextOffset: offset + limit < idx.length ? offset + limit : null });
+        }
+        if (url.pathname === '/admin/api/item') {
+          const rc = url.searchParams.get('receipt') || '';
+          if (!/^FB-[A-Z0-9]{6}$/.test(rc)) return json({ ok: false, error: '回执号不对' }, 400);
+          const raw = await env.FB_KV.get('fb:item:' + rc);
+          if (!raw) return json({ ok: false, error: '找不到' }, 404);
+          const r = JSON.parse(raw); delete r.queryHash; delete r.idems;
+          r.messages = messagesOf(r); r.updated = r.updated || r.created;
+          return json({ ok: true, item: r });
         }
         if (url.pathname === '/admin/api/reply' && req.method === 'POST') {
           const body = await req.json().catch(() => null);
@@ -78,9 +147,12 @@ export default {
           const raw = await env.FB_KV.get('fb:item:' + body.receipt);
           if (!raw) return json({ ok: false, error: '找不到' }, 404);
           const rec = JSON.parse(raw);
-          if (body.reply != null) rec.reply = clean(body.reply, 1000);
-          rec.status = ['unread', 'seen', 'fixed', 'replied'].includes(body.status) ? body.status : (rec.reply ? 'replied' : rec.status);
+          rec.messages = messagesOf(rec);
+          const replyText = body.reply != null ? clean(body.reply, 1000) : '';
+          if (replyText) { rec.messages.push({ role: 'author', content: replyText, at: Date.now() }); rec.reply = replyText; rec.updated = Date.now(); }
+          rec.status = ['unread', 'seen', 'fixed', 'replied'].includes(body.status) ? body.status : (replyText ? 'replied' : rec.status);
           await env.FB_KV.put('fb:item:' + rec.receipt, JSON.stringify(rec));
+          await upsertIndex(env, rec);
           return json({ ok: true });
         }
       }
@@ -285,7 +357,7 @@ async function load(){
   document.getElementById('logoutBtn').classList.remove('hidden');
   document.getElementById('warn').classList.toggle('hidden',tok.value.length>=12);
   renderList();
-  if(cur){var fresh=items.filter(function(i){return i.receipt===cur.receipt})[0];if(fresh)renderThread(fresh)}
+  if(cur){await openThread(cur.receipt)}
  }catch(e){document.getElementById('loginMsg').innerHTML='<div class="warn">网络连不上，稍后再点「打开论坛」试试。</div>';toast('网络连不上，稍后再试')}
  finally{go.disabled=false;go.textContent='打开论坛'}
 }
@@ -312,10 +384,17 @@ function renderList(){
    +'<span class="tmain"><span class="ttitle">'+(it.status==='unread'?'<span class="udot"></span>':'')+esc(titleOf(it))+'</span>'
    +'<span class="texcerpt">'+esc(excerptOf(it))+'</span>'
    +'<span class="tmeta"><span class="cat '+esc(it.type)+'"><i></i>'+esc(catNames[it.type]||it.type)+'</span><span class="sep">·</span>'+esc(nameOf(it))
-   +(it.version?'<span class="sep">·</span>v'+esc(it.version):'')+'<span class="sep">·</span>'+ago(it.created)+'</span></span>'
-   +'<span class="tright"><span class="st '+esc(it.status)+'">'+esc(stNames[it.status]||it.status)+'</span><br><span class="replies">'+(it.reply?1:0)+' 回复</span></span></button>'}).join('');
+   +(it.version?'<span class="sep">·</span>v'+esc(it.version):'')+'<span class="sep">·</span>'+ago(it.updated||it.created)+'</span></span>'
+   +'<span class="tright"><span class="st '+esc(it.status)+'">'+esc(stNames[it.status]||it.status)+'</span><br><span class="replies">'+Math.max(0,((it.msgCount!=null?it.msgCount:(it.messages||[]).length)-1))+' 回复</span></span></button>'}).join('');
 }
-function openThread(rc){var it=items.filter(function(i){return i.receipt===rc})[0];if(!it)return;renderThread(it);document.getElementById('listView').classList.add('hidden');document.getElementById('threadView').classList.remove('hidden');window.scrollTo(0,0)}
+async function openThread(rc){
+ try{
+  var r=await fetch('/admin/api/item?receipt='+encodeURIComponent(rc),{headers:{Authorization:'Bearer '+tok.value}});
+  var d=await r.json().catch(function(){return{}});
+  if(!d.ok){toast('这帖打不开：'+(d.error||'稍后再试'));return}
+  renderThread(d.item);document.getElementById('listView').classList.add('hidden');document.getElementById('threadView').classList.remove('hidden');window.scrollTo(0,0)
+ }catch(e){toast('网络连不上，稍后再试')}
+}
 function closeThread(){cur=null;document.getElementById('threadView').classList.add('hidden');document.getElementById('listView').classList.remove('hidden');renderList();window.scrollTo(0,0)}
 function renderThread(it){
  cur=it;
@@ -325,23 +404,25 @@ function renderThread(it){
  if(it.screen)attach+='<span>'+esc(it.screen)+'</span>';
  if(it.page)attach+='<span>'+esc(it.page)+'</span>';
  if(it.contact)attach+='<span>'+esc(it.contact)+'</span>';
- var author=it.reply?'<article class="post author"><div class="posthead"><span class="avatar" style="background:var(--accent)">作</span><div><div class="pname">作者<span class="authorbadge">作者</span></div><div class="ptime">已回复 · 玩家在插件「我的反馈」里能看到</div></div><span class="floor">2 楼</span></div><p class="content">'+esc(it.reply)+'</p></article>':'';
+ var msgs=(it.messages&&it.messages.length)?it.messages:[{role:'player',content:it.content,at:it.created}].concat(it.reply?[{role:'author',content:it.reply,at:it.updated||it.created}]:[]);
+ var postsHtml=msgs.map(function(msg,i){var isA=msg.role==='author';
+  return '<article class="post'+(isA?' author':'')+'"><div class="posthead"><span class="avatar '+(isA?'':avClsOf(it))+'"'+(isA?' style="background:var(--accent)"':'')+'>'+(isA?'作':esc(avOf(it)))+'</span>'
+  +'<div><div class="pname">'+(isA?'作者<span class="authorbadge">作者</span>':esc(nameOf(it)))+'</div><div class="ptime">'+ago(msg.at||it.created)+' · '+new Date(msg.at||it.created).toLocaleString()+'</div></div><span class="floor">'+(i===0?'楼主 · ':'')+(i+1)+' 楼</span></div>'
+  +'<p class="content">'+esc(msg.content)+'</p>'+(i===0?'<div class="attach">'+attach+'</div>':'')+'</article>'}).join('');
  document.getElementById('threadView').innerHTML=
   '<button class="back" onclick="closeThread()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>返回帖子列表</button>'
   +'<div class="row1"><span class="cat '+esc(it.type)+'"><i></i>'+esc(catNames[it.type]||it.type)+'</span>'
   +'<span class="statuspill'+((it.status==='replied'||it.status==='fixed')?' done':'')+'">'+esc(stNames[it.status]||it.status)+'</span></div>'
   +'<h2 class="tt">'+esc(titleOf(it))+'</h2>'
   +'<div class="threadmeta">'+esc(nameOf(it))+' 发表 · '+ago(it.created)+' · '+new Date(it.created).toLocaleString()+' · 回执号 '+esc(it.receipt)+'</div>'
-  +'<section class="posts"><article class="post"><div class="posthead"><span class="avatar '+avClsOf(it)+'">'+esc(avOf(it))+'</span>'
-  +'<div><div class="pname">'+esc(nameOf(it))+'</div><div class="ptime">'+ago(it.created)+'</div></div><span class="floor">楼主 · 1 楼</span></div>'
-  +'<p class="content">'+esc(it.content)+'</p><div class="attach">'+attach+'</div></article>'+author+'</section>'
+  +'<section class="posts">'+postsHtml+'</section>'
   +'<section class="composer"><label for="reply">回复这一帖</label>'
-  +'<textarea id="reply" placeholder="写一句回给玩家…">'+esc(it.reply)+'</textarea>'
+  +'<textarea id="reply" placeholder="接着回一句…（发出去是新的一楼，不会盖掉之前的回复）"></textarea>'
   +'<div class="quick">'+quicks.map(function(s,i){return '<button onclick="fillQ('+i+')">'+esc(s)+'</button>'}).join('')+'</div>'
   +'<div class="actions"><button class="primary" id="saveBtn" onclick="saveReply()">保存回复</button>'
   +(it.status==='unread'?'<button class="ghost" onclick="mark(\\'seen\\')">标已看</button>':'')
   +(it.status!=='fixed'?'<button class="ghost" onclick="mark(\\'fixed\\')">标已修好</button>':'')
-  +'<span class="hint">回完玩家刷新「我的反馈」就能看到</span></div></section>';
+  +'<span class="hint">可以一来一回接着聊，玩家那边有新回复提醒（可关）</span></div></section>';
 }
 function fillQ(i){var r=document.getElementById('reply');r.value=quicks[i];r.focus()}
 function copyRc(rc){if(navigator.clipboard)navigator.clipboard.writeText(rc).then(function(){toast('回执号 '+rc+' 已复制')})}
@@ -353,8 +434,8 @@ async function save(body,msg){
   toast(msg);await load();
  }catch(e){toast('网络连不上，稍后再试')}
 }
-function saveReply(){var v=document.getElementById('reply').value.trim();if(!v){toast('先写一句回复，或者点上面的快捷句');return}save({receipt:cur.receipt,reply:v,status:'replied'},'已回复，玩家刷新就能看到')}
-function mark(st){var v=document.getElementById('reply').value;save({receipt:cur.receipt,reply:v,status:st},st==='fixed'?'标好啦：已修好':'标好啦：已看')}
+function saveReply(){var v=document.getElementById('reply').value.trim();if(!v){toast('先写一句回复，或者点上面的快捷句');return}save({receipt:cur.receipt,reply:v,status:'replied'},'已回复，玩家会收到提醒（没关提醒的话）')}
+function mark(st){save({receipt:cur.receipt,status:st},st==='fixed'?'标好啦：已修好':'标好啦：已看')}
 if(tok.value)load();
 </script></body></html>`;
 }
