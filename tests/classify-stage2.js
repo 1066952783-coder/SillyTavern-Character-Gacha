@@ -58,7 +58,7 @@ const classifyResp = body => {
   ok('红线gacha_backup89保留', code.includes('gacha_backup89'));
   ok('零新增important(总数不增)', (code.match(/!important/g) || []).length <= 2178, 'count=' + (code.match(/!important/g) || []).length);
   ok('无末尾覆盖新层(分类渲染仍是renderClassify850一处)', (code.match(/function renderClassify850/g) || []).length === 1);
-  ok('版本号8.5.44', JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8')).version === '8.5.44');
+  ok('版本号8.5.45', JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8')).version === '8.5.45');
 
   const cards = [
     mkCard('阿澈', 'a.png', '阿澈是大学学长，与女主同校，校园日常。'.repeat(6)),

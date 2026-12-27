@@ -22,5 +22,5 @@
     "test:runs": "node tests/runs-mr.js",
     "test:channel": "node tests/channel-912.js"
   },
-  "version": "8.5.44"
+  "version": "8.5.45"
 }

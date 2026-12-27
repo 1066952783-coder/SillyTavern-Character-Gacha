@@ -1,11 +1,21 @@
 {
   "stable": "8.5.39",
-  "beta": "8.5.44",
+  "beta": "8.5.45",
   "legacy": "8.3.41",
-  "channelNote": "stable=8.5.39稳定版(ref钉住发布commit,稳定通道按此拉取绝不装测试版),beta=8.5.44测试版;默认稳定版不强推测试版,设置→版本与备份可选通道。本体只有index.js一份,gacha-main/gacha-v3为向后兼容跳板;history条目sha256=跳板指纹(旧版验),codeSha256=本体指纹。",
+  "channelNote": "stable=8.5.39稳定版(ref钉住发布commit,稳定通道按此拉取绝不装测试版),beta=8.5.45测试版;默认稳定版不强推测试版,设置→版本与备份可选通道。本体只有index.js一份,gacha-main/gacha-v3为向后兼容跳板;history条目sha256=跳板指纹(旧版验),codeSha256=本体指纹。",
   "archive": "versions-archive.json",
   "archiveNote": "history 只保留最近 20 条；更早的在同仓库根目录 versions-archive.json，可经 GitHub/raw/jsDelivr 同线路拉取。现行版本中心只推最新版、无旧版回退列表，更新检测只读 stable/beta/legacy 与 history 中最新条目的指纹，归档不影响旧版更新到最新；legacy 条目（8.3.41）在归档文件中。",
   "history": [
+    {
+      "version": "8.5.45",
+      "date": "2026-12-27",
+      "ref": "main",
+      "feature": "测试版·仓库瘦身装得快",
+      "sha256": "3a793980fc6e1dfc4b50b95cd7b5b58482a96edfa5ed4ef5a605772ed507dee5",
+      "codeSha256": "977317416c370a9857169917c97db7a77b43936e82d375173d3b029293a6faa8",
+      "notes": "v8.5.45 测试版(beta),稳定版仍v8.5.39。仓库瘦身:团子动画大素材/旧备份移出main,安装下载从约50MB降到约6MB;团子素材改钉旧提交CDN照常加载。存档键卡面不变。",
+      "channel": "beta"
+    },
     {
       "version": "8.5.44",
       "date": "2026-12-27",
@@ -154,13 +164,6 @@
       "ref": "main",
       "feature": "卡池海报双列·存档不跳·直播深玻璃",
       "notes": "卡池图鉴A海报双列:图铺满整格脸靠上无白边,名字压图底,稀有度小金签,心愿UP右上小爱心,图下标签一行+已抽小字,删AI药丸/Kudos/绿色大条/整宽按钮,顶部收集进度细条。点存档记录不往上划停原位。直播不跟主美化固定深炭香槟金,底部/抽屉/退出深玻璃不白,人物整屏铺满。含8.5.25。"
-    },
-    {
-      "version": "8.5.25",
-      "date": "2026-12-24",
-      "ref": "main",
-      "feature": "直播A真沉浸",
-      "notes": "收藏直播照新方案A:人物整屏铺满脸靠上,标签筛选抽屉进入按钮跟主美化,跟手拖动松手吸附到头橡皮筋,底部毛玻璃胶囊,珍珠白退出常驻清屏也在,评论两条不挡脸,弹幕按标签可关能发。抽卡上下滑照旧删只留横滑。含8.5.24。"
     }
   ]
 }

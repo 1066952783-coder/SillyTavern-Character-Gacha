@@ -1,15 +1,15 @@
 {
   "state": "complete",
-  "version": "8.5.44",
+  "version": "8.5.45",
   "stable": "8.5.39",
-  "beta": "8.5.44",
+  "beta": "8.5.45",
   "codeFile": "index.js",
   "shimFiles": [
     "gacha-main.js",
     "gacha-v3.js"
   ],
-  "codeSha256": "7c1e078e7f8dff633e403d20d41fe1d7e1f4482cd35ecc99294b07a6e85dbb69",
-  "shimSha256": "69b1fd633f997eb4ad2408efb16f6d7e3693a816af6be9eab1b4392d1fd5f825",
+  "codeSha256": "977317416c370a9857169917c97db7a77b43936e82d375173d3b029293a6faa8",
+  "shimSha256": "3a793980fc6e1dfc4b50b95cd7b5b58482a96edfa5ed4ef5a605772ed507dee5",
   "commitOrder": [
     "versions.json+release-state.json(未完成标记,--begin)",
     "index.js",

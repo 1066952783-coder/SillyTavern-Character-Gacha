@@ -55,12 +55,12 @@ async function openVersionCenter(host) {
   ok('segBtn 带统一委托 data-gacha-act/arg', CODE.includes('data-channel910="\' + v + \'" data-gacha-act="channel" data-gacha-arg="\' + v + \'"'));
   ok('v910 重定义后同步 iframe window', CODE.includes('v912本层重定义了通道/更新函数,必须同步回酒馆助手iframe的window'));
 
-  /* ① 从没选过通道、已在测试版(8.5.44>稳定8.5.39)：按已尝新走测试版，不被挡死 */
+  /* ① 从没选过通道、已在测试版(8.5.45>稳定8.5.39)：按已尝新走测试版，不被挡死 */
   {
     const { host, frame } = loadIframe({});
     await sleep(200);
     ok('①iframe window 与 hostWindow 分离(模拟酒馆助手)', frame !== host && frame.parent === host);
-    ok('①当前版8.5.44运行中', host.__gachaInstance && host.__gachaInstance.version === '8.5.44', host.__gachaInstance && host.__gachaInstance.version);
+    ok('①当前版8.5.45运行中', host.__gachaInstance && host.__gachaInstance.version === '8.5.45', host.__gachaInstance && host.__gachaInstance.version);
     ok('①iframe 的 __gachaChannel 已同步为最新函数(不是旧拷贝)', frame.__gachaChannel === host.__gachaChannel);
     ok('①没选过通道+已在测试版→通道推断为测试版(脱困)', host.__gachaV910Internals.chan910() === 'beta', host.__gachaV910Internals.chan910());
     await openVersionCenter(host);
@@ -97,7 +97,7 @@ async function openVersionCenter(host) {
     const { host } = loadIframe({ gacha_channel_pref910: 'stable' });
     await sleep(200);
     ok('③明确选过稳定版→通道仍稳定版(不被推断改掉)', host.__gachaV910Internals.chan910() === 'stable');
-    ok('③稳定版目标不串测试版', host.__gachaV910Internals.target910({ stable: '8.5.39', beta: '8.5.44' }) === '8.5.39');
+    ok('③稳定版目标不串测试版', host.__gachaV910Internals.target910({ stable: '8.5.39', beta: '8.5.45' }) === '8.5.39');
     host.close();
   }
 
