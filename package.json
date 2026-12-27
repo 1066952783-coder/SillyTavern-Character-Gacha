@@ -9,9 +9,9 @@
   "name": "sillytavern-character-gacha",
   "private": true,
   "scripts": {
-    "check:syntax": "node --check index.js && node --check gacha-main.js && node --check gacha-v3.js && node --check feedback-worker/worker.js && node --check feedback-worker/test-worker.mjs && node --check tests/regression-902.js && node --check tests/release-911.js && node --check tests/drawer-sim-911.js && node --check scripts/check-versions.mjs && node --check scripts/release.mjs && node --check tests/stagec.js && node --check tests/classify-stage2.js && node --check tests/runs-mr.js && node --check tests/channel-912.js",
+    "check:syntax": "node --check index.js && node --check gacha-main.js && node --check gacha-v3.js && node --check feedback-worker/worker.js && node --check feedback-worker/test-worker.mjs && node --check tests/regression-902.js && node --check tests/release-911.js && node --check tests/drawer-sim-911.js && node --check scripts/check-versions.mjs && node --check scripts/release.mjs && node --check tests/stagec.js && node --check tests/classify-stage2.js && node --check tests/runs-mr.js && node --check tests/channel-912.js && node --check tests/bridge-948.js",
     "check:versions": "node scripts/check-versions.mjs",
-    "test": "npm run check:syntax && npm run check:versions && npm run check:release && npm run test:worker && npm run test:regression && npm run test:release && npm run test:drawer && npm run test:stagec && npm run test:classify && npm run test:runs && npm run test:channel",
+    "test": "npm run check:syntax && npm run check:versions && npm run check:release && npm run test:worker && npm run test:regression && npm run test:release && npm run test:drawer && npm run test:stagec && npm run test:classify && npm run test:runs && npm run test:channel && npm run test:bridge",
     "test:regression": "node tests/regression-902.js",
     "test:worker": "node feedback-worker/test-worker.mjs",
     "check:release": "node scripts/release.mjs --check",
@@ -20,7 +20,8 @@
     "test:stagec": "node tests/stagec.js",
     "test:classify": "node tests/classify-stage2.js",
     "test:runs": "node tests/runs-mr.js",
-    "test:channel": "node tests/channel-912.js"
+    "test:channel": "node tests/channel-912.js",
+    "test:bridge": "node tests/bridge-948.js"
   },
-  "version": "8.5.47"
+  "version": "8.5.48"
 }

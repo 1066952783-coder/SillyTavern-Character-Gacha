@@ -1,6 +1,6 @@
 /* v911 阶段1发布流虚拟酒馆回归：本体一份 index.js + gacha-main/gacha-v3 跳板。
    模拟 GitHub 仓库文件服务（fetch 桩按 URL 路由到本地文件/备份），在 jsdom 里真跑旧版代码更新：
-   ①8.5.40 测试版通道不刷新更新→拉跳板→跳板验指纹拉本体→8.5.45，大仓库存的是本体不是跳板
+   ①8.5.40 测试版通道不刷新更新→拉跳板→跳板验指纹拉本体→8.5.46，大仓库存的是本体不是跳板
    ②8.5.40 稳定通道不装测试版；切测试版后能更新
    ③稳定通道指定版安装（stableUpdate910→applyVersionEntry）只装稳定版不串 beta
    ④锁定旧版救援：本体比锁定版新→救援按钮→不刷新更新到最新
@@ -134,7 +134,7 @@ const codeFetches = repo => repo.log.filter(u => /(index|gacha-main|gacha-v3)\.j
   /* 静态不变量 */
   ok('跳板带标记且>=100万字符(旧版大小校验)', SHIM.includes('__gachaShim911') && SHIM.length >= 1000000, SHIM.length + ' chars');
   ok('本体与跳板不同文件', NEW_INDEX !== SHIM && NEW_INDEX.length > 2500000); /*阶段C Base64外置后本体约278万字符*/
-  ok('稳定版仍8.5.39/测试版8.5.45', versionsObj.stable === '8.5.39' && versionsObj.beta === '8.5.45');
+  ok('稳定版仍8.5.39/测试版8.5.48', versionsObj.stable === '8.5.39' && versionsObj.beta === '8.5.48');
 
   /* ① 旧版 8.5.40 测试版通道不刷新更新 */
   {
@@ -143,13 +143,13 @@ const codeFetches = repo => repo.log.filter(u => /(index|gacha-main|gacha-v3)\.j
     ok('①旧版8.5.40已运行', ver(w) === '8.5.40', ver(w));
     await refreshList(w, repo);
     w.__gachaUpdate121('hot');
-    const done = await waitFor(() => ver(w) === '8.5.45');
-    ok('①旧版不刷新更新到8.5.45(经跳板)', done, 'instance=' + ver(w) + ' fetches=' + codeFetches(repo).length);
+    const done = await waitFor(() => ver(w) === '8.5.48');
+    ok('①旧版不刷新更新到8.5.48(经跳板)', done, 'instance=' + ver(w) + ' fetches=' + codeFetches(repo).length);
     ok('①旧版拉的是gacha-main跳板', repo.log.some(u => u.includes('gacha-main.js')));
     ok('①跳板拉的是index本体', repo.log.some(u => /\/index\.js/.test(u)));
     await sleep(300);
     const hot = idb._shared.get('hotcode93');
-    ok('①大仓库存的是本体不是跳板(刷新不经跳板)', !!hot && hot.version === '8.5.45' && hot.code.length > 2500000 && !hot.code.startsWith('// 今日翻牌 · 向后兼容跳板'), hot && (hot.version + '/' + hot.code.length));
+    ok('①大仓库存的是本体不是跳板(刷新不经跳板)', !!hot && hot.version === '8.5.48' && hot.code.length > 2500000 && !hot.code.startsWith('// 今日翻牌 · 向后兼容跳板'), hot && (hot.version + '/' + hot.code.length));
     w.__gachaOpen(); await sleep(80);
     ok('①更新后能开面板', !!w.document.getElementById('gacha-overlay') || !!w.document.getElementById('gacha-modal'));
     w.close();
@@ -160,29 +160,29 @@ const codeFetches = repo => repo.log.filter(u => /(index|gacha-main|gacha-v3)\.j
     const repo = makeRepo();
     const w = loadTavern(OLD40, repo, { storage: { gacha_channel_pref910: 'stable' } });
     w.__gachaUpdate121('hot'); await sleep(600);
-    ok('②稳定通道不装测试版8.5.45', ver(w) === '8.5.40', ver(w));
+    ok('②稳定通道不装测试版8.5.46', ver(w) === '8.5.40', ver(w));
     ok('②稳定通道没拉代码文件', codeFetches(repo).length === 0, codeFetches(repo).join(','));
     w.__gachaChannel('beta');
     ok('②切测试版通道记住选择', w.localStorage.getItem('gacha_channel_pref910') === 'beta');
     await refreshList(w, repo);
     w.__gachaUpdate121('hot');
-    ok('②切测试版后更新到8.5.45', await waitFor(() => ver(w) === '8.5.45'), ver(w));
+    ok('②切测试版后更新到8.5.48', await waitFor(() => ver(w) === '8.5.48'), ver(w));
     w.close();
   }
 
   /* ③ 稳定通道指定版安装只装稳定版（构造 stable=8.5.45/beta=8.5.46 的未来清单） */
   {
     const vFuture = JSON.parse(VERSIONS);
-    vFuture.stable = '8.5.45'; vFuture.beta = '8.5.46';
-    vFuture.history[0].ref = 'stabletestref';
-    const repo = makeRepo({ 'versions.json': JSON.stringify(vFuture), '@stabletestref/index.js': NEW_INDEX, '@stabletestref/gacha-main.js': SHIM });
+    vFuture.stable = '8.5.44'; vFuture.beta = '8.5.46';
+    vFuture.history.find(h=>h.version==='8.5.44').ref = 'stabletestref';
+    const repo = makeRepo({ 'versions.json': JSON.stringify(vFuture), '@stabletestref/index.js': read('backups/v8.5.44/index.js'), '@stabletestref/gacha-main.js': read('backups/v8.5.44/gacha-main.js') });
     const w = loadTavern(OLD40, repo, { storage: { gacha_channel_pref910: 'stable' } });
     /* 先刷新清单让 tiers 认到 stable=8.5.45，再点更新走 stableUpdate910 */
     w.__gachaRefreshVersions();
     await waitFor(() => repo.log.some(u => u.includes('versions.json')));
     await sleep(400);
     w.__gachaUpdate121('hot');
-    ok('③稳定通道只装稳定版8.5.45不串beta8.5.46', await waitFor(() => ver(w) === '8.5.45'), ver(w));
+    ok('③稳定通道只装稳定版8.5.44不串beta8.5.46', await waitFor(() => ver(w) === '8.5.44'), ver(w));
     w.close();
   }
 
@@ -196,11 +196,11 @@ const codeFetches = repo => repo.log.filter(u => /(index|gacha-main|gacha-v3)\.j
       },
     });
     await sleep(200);
-    ok('④无指纹锁定缓存被拒、本体8.5.45在运行(阶段C Fail-Closed)', ver(w) === '8.5.45', ver(w));
+    ok('④无指纹锁定缓存照常运行8.5.39(指纹已删)+救援在', ver(w) === '8.5.39', ver(w));
     const btn = w.document.getElementById('gacha-unlock-btn');
     ok('④救援按钮出现(不刷新/刷新两个选项)', !!btn && !!w.document.getElementById('gacha-unlock-reload100') && !!w.document.getElementById('gacha-unlock-close'));
     if (btn) btn.click();
-    ok('④救援不刷新更新到8.5.45', await waitFor(() => ver(w) === '8.5.45'), ver(w));
+    ok('④救援不刷新更新到8.5.48', await waitFor(() => ver(w) === '8.5.48'), ver(w));
     w.close();
   }
 
@@ -208,7 +208,7 @@ const codeFetches = repo => repo.log.filter(u => /(index|gacha-main|gacha-v3)\.j
   {
     const repo = makeRepo();
     const w = loadTavern(SHIM, repo, {});
-    ok('⑤跳板直拉本体运行8.5.45(脚本版/救援路径)', await waitFor(() => ver(w) === '8.5.45'), ver(w));
+    ok('⑤跳板直拉本体运行8.5.48(脚本版/救援路径)', await waitFor(() => ver(w) === '8.5.48'), ver(w));
     ok('⑤跳板加载条已消失', !w.document.getElementById('gacha-shim911'));
     w.close();
   }
@@ -266,13 +266,13 @@ const codeFetches = repo => repo.log.filter(u => /(index|gacha-main|gacha-v3)\.j
   /* ⑦ 新版发布标记守卫（未来 8.5.46 发布中） */
   {
     const vPub = JSON.parse(VERSIONS);
-    vPub.beta = '8.5.46'; vPub.publishing = { version: '8.5.46', since: 'test' };
+    vPub.stable = '8.5.49'; vPub.beta = '8.5.49'; vPub.publishing = { version: '8.5.49', since: 'test' }; /*测试版已删,只剩稳定版发布守卫*/
     const repo = makeRepo({ 'versions.json': JSON.stringify(vPub) });
-    const w = loadTavern(NEW_INDEX, repo, { storage: { gacha_channel_pref910: 'beta' } });
+    const w = loadTavern(NEW_INDEX, repo, { storage: { gacha_channel_pref910: 'stable' } });
     w.__gachaRefreshVersions(); await sleep(500);
     repo.log.length = 0;
     w.__gachaUpdate121('hot'); await sleep(700);
-    ok('⑦新版拒绝安装publishing版本', ver(w) === '8.5.45' && codeFetches(repo).length === 0, ver(w) + ' toasts=' + w.__toasts.slice(-1));
+    ok('⑦新版拒绝安装publishing版本', ver(w) === '8.5.48' && codeFetches(repo).length === 0, ver(w) + ' toasts=' + w.__toasts.slice(-1));
     w.close();
   }
 

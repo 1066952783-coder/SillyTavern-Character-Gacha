@@ -88,6 +88,7 @@ if (publishing && publishing.version) {
   ok(mainHash !== indexHash, '跳板不是本体拷贝（三份拷贝已变一份+跳板）');
   ok(versionOf('gacha-main.js') === manifest.version, '跳板 VERSION 与 manifest 一致（旧版靠它判新旧）');
   ok(shimCode.includes('__gachaShim911'), '跳板带 __gachaShim911 标记（新版校验认标记不按大小拒）');
+  ok(!indexCode.includes('__gachaShim911'), '本体不带跳板标记字样（46误认本体为跳板拿错指纹全线拒绝，桥接防复发）');
   ok(shimCode.length >= 1000000, `跳板 >=1000000 字符（旧版热更新大小校验，含兼容填充，现 ${shimCode.length}）`);
   const embedded = shimCode.match(/CODE_SHA911\s*=\s*'([0-9a-f]{64})'/i);
   ok(embedded && embedded[1].toLowerCase() === indexHash, '跳板内嵌本体指纹 = index.js 实际 sha256（改本体必须重跑 release.mjs）');

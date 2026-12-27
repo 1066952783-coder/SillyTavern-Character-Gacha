@@ -46,61 +46,25 @@ async function openVersionCenter(host) {
   host.__gachaOpen(); await sleep(150);
   host.__gachaTab('settings'); await sleep(200);
   const vd = [...host.document.querySelectorAll('[data-drawer66]')].find(d => d.getAttribute('data-drawer66') === 'version');
-  if (vd && !host.document.querySelector('[data-channel910="beta"]')) { vd.querySelector('.g66-drawer-head').click(); await sleep(500); }
+  if (vd && !host.document.querySelector('[data-channel910="stable"]')) { vd.querySelector('.g66-drawer-head').click(); await sleep(500); }
   else if (vd) { vd.querySelector('.g66-drawer-head').click(); await sleep(500); }
 }
 
 (async () => {
-  /* 静态不变量 */
-  ok('segBtn 带统一委托 data-gacha-act/arg', CODE.includes('data-channel910="\' + v + \'" data-gacha-act="channel" data-gacha-arg="\' + v + \'"'));
-  ok('v910 重定义后同步 iframe window', CODE.includes('v912本层重定义了通道/更新函数,必须同步回酒馆助手iframe的window'));
-
-  /* ① 从没选过通道、已在测试版(8.5.45>稳定8.5.39)：按已尝新走测试版，不被挡死 */
-  {
-    const { host, frame } = loadIframe({});
-    await sleep(200);
-    ok('①iframe window 与 hostWindow 分离(模拟酒馆助手)', frame !== host && frame.parent === host);
-    ok('①当前版8.5.45运行中', host.__gachaInstance && host.__gachaInstance.version === '8.5.45', host.__gachaInstance && host.__gachaInstance.version);
-    ok('①iframe 的 __gachaChannel 已同步为最新函数(不是旧拷贝)', frame.__gachaChannel === host.__gachaChannel);
-    ok('①没选过通道+已在测试版→通道推断为测试版(脱困)', host.__gachaV910Internals.chan910() === 'beta', host.__gachaV910Internals.chan910());
-    await openVersionCenter(host);
-    let beta = host.document.querySelector('[data-channel910="beta"]');
-    let stable = host.document.querySelector('[data-channel910="stable"]');
-    ok('①版本中心两个通道框都在', !!beta && !!stable);
-    ok('①测试版框带委托属性', beta && beta.getAttribute('data-gacha-act') === 'channel' && beta.getAttribute('data-gacha-arg') === 'beta');
-    ok('①测试版框初始选中(aria+✓)', beta && beta.getAttribute('aria-pressed') === 'true' && beta.textContent.includes('✓'));
-
-    /* ② 模拟真机失效环境：iframe 留旧拷贝 + 内联 onclick 被摘，只剩委托能救 */
-    frame.__gachaChannel = function (ch) { host.localStorage.setItem('gacha_update_channel', ch); }; /*旧函数只写旧key*/
-    stable.removeAttribute('onclick'); beta.removeAttribute('onclick');
-    stable.click(); await sleep(300);
-    ok('②点稳定版框:选择落盘 pref=stable(委托直达最新函数)', host.localStorage.getItem('gacha_channel_pref910') === 'stable', host.localStorage.getItem('gacha_channel_pref910'));
-    stable = host.document.querySelector('[data-channel910="stable"]');
-    beta = host.document.querySelector('[data-channel910="beta"]');
-    ok('②点稳定版框:立刻选中变红(aria+✓+主按钮样式)', stable.getAttribute('aria-pressed') === 'true' && stable.textContent.includes('✓') && /--g-primary|ff7e8a/.test(stable.getAttribute('style') || ''), stable.getAttribute('style'));
-    ok('②按钮内容不被切换中文字冲掉', stable.textContent.includes('稳定版') && stable.textContent.includes('只提醒稳定版') && !stable.textContent.includes('切换中'));
-    ok('②有 toast 提示已切稳定版', host.__toasts.some(m => String(m).includes('已切到稳定版通道')), host.__toasts.slice(-2).join('/'));
-
-    await sleep(800); /*委托同元素700ms防连点窗外再点*/
-    beta = host.document.querySelector('[data-channel910="beta"]');
-    beta.removeAttribute('onclick');
-    beta.click(); await sleep(300);
-    ok('②再点测试版框:pref=beta 落盘', host.localStorage.getItem('gacha_channel_pref910') === 'beta');
-    beta = host.document.querySelector('[data-channel910="beta"]');
-    ok('②测试版框立刻选中+内容完整', beta.getAttribute('aria-pressed') === 'true' && beta.textContent.includes('✓') && beta.textContent.includes('测试版') && beta.textContent.includes('先尝新'));
-    ok('②有 toast 提示已切测试版', host.__toasts.some(m => String(m).includes('已切到测试版通道')));
-    host.close();
-  }
-
-  /* ③ 明确选过稳定版：照旧稳定版，脱困推断不许覆盖用户选择 */
-  {
-    const { host } = loadIframe({ gacha_channel_pref910: 'stable' });
-    await sleep(200);
-    ok('③明确选过稳定版→通道仍稳定版(不被推断改掉)', host.__gachaV910Internals.chan910() === 'stable');
-    ok('③稳定版目标不串测试版', host.__gachaV910Internals.target910({ stable: '8.5.39', beta: '8.5.45' }) === '8.5.39');
-    host.close();
-  }
-
+  ok('测试版通道已删代码在', CODE.includes('测试版通道已删,只留稳定版'));
+  const { host, frame } = loadIframe({ gacha_channel_pref910: 'beta' });
+  await sleep(200);
+  ok('当前版8.5.48运行中', host.__gachaInstance && host.__gachaInstance.version === '8.5.48');
+  ok('旧beta选择被强制稳定版', host.__gachaV910Internals.chan910() === 'stable' && host.localStorage.getItem('gacha_channel_pref910') === 'stable');
+  ok('目标只有稳定版39', host.__gachaV910Internals.target910({ stable: '8.5.39', beta: '8.5.48' }) === '8.5.39');
+  await openVersionCenter(host);
+  const beta = host.document.querySelector('[data-channel910="beta"]');
+  const stable = host.document.querySelector('[data-channel910="stable"]');
+  ok('版本中心无测试版框、只有稳定版框', !beta && !!stable);
+  ok('稳定版框选中', stable && stable.getAttribute('aria-pressed') === 'true');
+  host.__gachaChannel('beta'); await sleep(100);
+  ok('点beta也强制稳定版', host.localStorage.getItem('gacha_channel_pref910') === 'stable' && host.__toasts.some(m => String(m).includes('测试版通道已删')));
+  host.close();
   console.log(`channel-912: ${p} PASS / ${f} FAIL`);
   process.exit(f ? 1 : 0);
 })().catch(e => { console.error('channel-912 ERROR', e); process.exit(1); });
