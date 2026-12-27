@@ -4,8 +4,8 @@
 // 打开酒馆不会自动弹面板；点团子、魔法面板或输入框上方「抽卡」按钮手动打开。
 
 (function () {
-    var VERSION='8.5.47';
-    var CHANGELOG = 'v8.5.47（测试版·热更新拉取修复）：不刷新更新以前串行先等直连/API挂住、旧镜像缓存旧版、清单与代码不是同一时刻拉的指纹对不上就全线拒绝，老是拉不出来；现在多线路并行竞速谁先拉好验好谁胜出，代码和清单同线路同版本对指纹，旧指纹先清掉不拿旧的验新的，断点只同线路续传不跨线路拼接。稳定版仍v8.5.39。上一版 v8.5.46（测试版·六页布局+分类两套+玩后感融合+主题隔离）：分类按规格分⚡直接分/🛠先调准五步，22内置口径按规格更新（旧标签仍在展开词表不删），试分分错提意见同步提示词升版，清空分类常驻可见二次确认保留人工锁；玩后感融合折叠重复环境/自定义，第一周目后可新建下一周目，底部保存横排不挤；顶部与全页跟当前美化，毛绒玩具等每套主题隔离不串绿条/虚线圈/标题色块。抽卡只改布局不改功能卡面，收藏筛选收短，日志改恋爱日记读后感手帐，设置图片自动变高清开关，团子动画去逐帧滤镜重绘+镜像免量布局更流畅。功能全保留只融合布局。稳定版仍v8.5.39。上一版 v8.5.45（测试版·仓库瘦身装得快）：安装包约5.7MB。上一版 v8.5.44（测试版·通道切换点不动修复）：版本中心稳定版/测试版框以前只有内联点击、没有统一捕获委托兜底，酒馆助手 iframe 里还留着旧版通道函数只写旧标记不写通道选择，点测试版框可能没反应、选不中也更新不了；现在点选走统一委托直达最新通道函数，点下去立刻变红选中+提示+选择落盘记住，按钮内容不被切换中文字冲掉。已经在测试版上（当前版比稳定版新）又从没选过通道的，按已尝新走测试版通道不再被挡死更新；明确选过稳定版的照旧只走稳定版，纯稳定版用户不会被装测试版。稳定版仍 v8.5.39。存档键卡面不变。上一版 v8.5.43（测试版·Gemini审查修复）：副API日志条与备份导入进度条恢复显示，多周目轮数/AI总结手改自动保存，备份周目合并修，380px顶栏样式修，外置图监听进清理表。存档键卡面不变。上一版 v8.5.42（测试版·去重瘦身+分类三栏）：重复函数合并唯一实现删废弃摇签筒/旧小窗，样式合并3表抽屉合成层不卡，巡逻合并低频/fetch改内部队列/热更新无指纹拒绝/存档防抖/备份默认藏Key/Base64图片外置；AI分类极简三栏开始分类+纠错闭环+词表口径。存档键不变卡面不变。上一版 v8.5.41（测试版·架构重构阶段1发布流+抽屉流畅）：仓库三份3.75MB拷贝变一份本体index.js+向后兼容跳板(gacha-main/gacha-v3,旧版更新/脚本版/救援照常拉跳板,跳板验指纹再拉本体,拉不到有重试和关闭不困人);发布加未完成标记,分段提交期间旧版不会拉到半成品,稳定版仍v8.5.39不串测试版;设置抽屉展开收起改流畅动画(时长缩短/动画期降阴影模糊/内容高度固定免每帧重排/存档避开动画),连点不卡。卡面数值不变。上一版 v8.5.40（测试版·架构重构阶段0）：设置抽屉展开收起顺滑动画、箭头旋转内容淡入，连点不卡;更新通道可选稳定版/测试版(设置→版本与备份,默认稳定版不强推测试版,v8.5.39为稳定版);CI自动检查;版本清单归档瘦身。卡面数值不变。上一版 v8.5.39（外部审计合并修·卡面样子不变）：①名字带单引号的卡（如 Alice\'s）点详情/收藏/就玩这张以前会失效、还有被恶意卡名注入的风险，现全部改安全传参；②更新只走 GitHub/jsDelivr 官方线路，第三方镜像全撤，新版代码下载后先验 sha256 指纹对不上拒绝运行；③设置七面板只留一份点击监听，团子在面板打开时不再压住内容；④一堆小毛病：提示条不再改酒馆全局设置、稀有度阈值会刷新、老安卓 WebView 不再因新语法整份加载失败、拖滑杆不误选文字、筛选条有横滑提示、插件目录改名也能更新。含 v8.5.38 五张卡同步等修复，卡宽图区预设滑杆原样。';
+    var VERSION='8.5.48';
+    var CHANGELOG = 'v8.5.48（救援版·测试版通道已删）：测试版全删，只留稳定版v8.5.39，公告问是否回退稳定版、可永久关闭。46把本体误认成跳板、拿跳板指纹验本体，三条线路全拒绝、刷新还是46；这一版本体不再带那个误认标记，46会拿清单里的本体指纹验本体，指纹已对齐，不刷新更新就能直接升上来；这一版起指纹彻底删掉不再拦任何更新，只验版本号和语法。稳定版仍v8.5.39。上一版 v8.5.47（测试版·热更新拉取修复）：不刷新更新以前串行先等直连/API挂住、旧镜像缓存旧版、清单与代码不是同一时刻拉的指纹对不上就全线拒绝，老是拉不出来；现在多线路并行竞速谁先拉好验好谁胜出，代码和清单同线路同版本对指纹，旧指纹先清掉不拿旧的验新的，断点只同线路续传不跨线路拼接。稳定版仍v8.5.39。上一版 v8.5.46（测试版·六页布局+分类两套+玩后感融合+主题隔离）：分类按规格分⚡直接分/🛠先调准五步，22内置口径按规格更新（旧标签仍在展开词表不删），试分分错提意见同步提示词升版，清空分类常驻可见二次确认保留人工锁；玩后感融合折叠重复环境/自定义，第一周目后可新建下一周目，底部保存横排不挤；顶部与全页跟当前美化，毛绒玩具等每套主题隔离不串绿条/虚线圈/标题色块。抽卡只改布局不改功能卡面，收藏筛选收短，日志改恋爱日记读后感手帐，设置图片自动变高清开关，团子动画去逐帧滤镜重绘+镜像免量布局更流畅。功能全保留只融合布局。稳定版仍v8.5.39。上一版 v8.5.45（测试版·仓库瘦身装得快）：安装包约5.7MB。上一版 v8.5.44（测试版·通道切换点不动修复）：版本中心稳定版/测试版框以前只有内联点击、没有统一捕获委托兜底，酒馆助手 iframe 里还留着旧版通道函数只写旧标记不写通道选择，点测试版框可能没反应、选不中也更新不了；现在点选走统一委托直达最新通道函数，点下去立刻变红选中+提示+选择落盘记住，按钮内容不被切换中文字冲掉。已经在测试版上（当前版比稳定版新）又从没选过通道的，按已尝新走测试版通道不再被挡死更新；明确选过稳定版的照旧只走稳定版，纯稳定版用户不会被装测试版。稳定版仍 v8.5.39。存档键卡面不变。上一版 v8.5.43（测试版·Gemini审查修复）：副API日志条与备份导入进度条恢复显示，多周目轮数/AI总结手改自动保存，备份周目合并修，380px顶栏样式修，外置图监听进清理表。存档键卡面不变。上一版 v8.5.42（测试版·去重瘦身+分类三栏）：重复函数合并唯一实现删废弃摇签筒/旧小窗，样式合并3表抽屉合成层不卡，巡逻合并低频/fetch改内部队列/热更新无指纹拒绝/存档防抖/备份默认藏Key/Base64图片外置；AI分类极简三栏开始分类+纠错闭环+词表口径。存档键不变卡面不变。上一版 v8.5.41（测试版·架构重构阶段1发布流+抽屉流畅）：仓库三份3.75MB拷贝变一份本体index.js+向后兼容跳板(gacha-main/gacha-v3,旧版更新/脚本版/救援照常拉跳板,跳板验指纹再拉本体,拉不到有重试和关闭不困人);发布加未完成标记,分段提交期间旧版不会拉到半成品,稳定版仍v8.5.39不串测试版;设置抽屉展开收起改流畅动画(时长缩短/动画期降阴影模糊/内容高度固定免每帧重排/存档避开动画),连点不卡。卡面数值不变。上一版 v8.5.40（测试版·架构重构阶段0）：设置抽屉展开收起顺滑动画、箭头旋转内容淡入，连点不卡;更新通道可选稳定版/测试版(设置→版本与备份,默认稳定版不强推测试版,v8.5.39为稳定版);CI自动检查;版本清单归档瘦身。卡面数值不变。上一版 v8.5.39（外部审计合并修·卡面样子不变）：①名字带单引号的卡（如 Alice\'s）点详情/收藏/就玩这张以前会失效、还有被恶意卡名注入的风险，现全部改安全传参；②更新只走 GitHub/jsDelivr 官方线路，第三方镜像全撤，新版代码下载后先验 sha256 指纹对不上拒绝运行；③设置七面板只留一份点击监听，团子在面板打开时不再压住内容；④一堆小毛病：提示条不再改酒馆全局设置、稀有度阈值会刷新、老安卓 WebView 不再因新语法整份加载失败、拖滑杆不误选文字、筛选条有横滑提示、插件目录改名也能更新。含 v8.5.38 五张卡同步等修复，卡宽图区预设滑杆原样。';
     var hostWindow = (window.parent && window.parent !== window) ? window.parent : window;
     var hostDoc = hostWindow.document;
     /* 阶段C Base64外置:塔罗背/金框/团子图拆到 assets/gacha-stagec/ 独立静态文件,
@@ -465,7 +465,7 @@
                         var m = code && code.match(/VERSION\s*=\s*'([0-9.]+)'/);
                         if (!m || verCmp(m[1], lockedVer) <= 0) { next100(i + 1); return; }
                         try { new Function(code); } catch (e) { next100(i + 1); return; } /*v100谨慎:语法不过不切*/
-                        fetchManifestSha909(m[1]).then(function (sha909) { return verifyWarn947(code, sha909, '救援更新'); }).then(function (ok909) { if (!ok909) { next100(i + 1); return; } /*v909指纹对不上拒绝运行,换下一条官方线路*/
+                        verifyWarn947(code, null, '救援更新').then(function (ok909) { if (!ok909) { next100(i + 1); return; } /*v948只验版本+语法*/
                         try { hostWindow.localStorage.removeItem('gacha_main_cache'); } catch (e) {}
                         var go100 = function () {
                             hostWindow.__gachaCacheEval = m[1]; hostWindow.__gachaHotEval92 = m[1]; hostWindow.__gachaManualOpen92 = false;
@@ -526,14 +526,14 @@
             var __cm = __cacheCode.match(/VERSION\s*=\s*'([0-9.]+)'/);
             var __cacheVer = (__cache && __cache.version) || (__cm && __cm[1]) || '';
             if (__cacheCode && __cacheVer && (__cache.locked ? __cacheVer !== VERSION : verCmp(__cacheVer, VERSION) > 0) && hostWindow.__gachaCacheEval !== __cacheVer) {
-                /*阶段C缓存执行前校验:小条验stubSha256、全代码验sha256;缺指纹/对不上拒绝eval清缓存,用本体版并提示。
+                /*v948缓存执行前只验语法,指纹彻底删不拒绝。
                   校验是异步的:先让本体版正常启动,验过再热接管(dispose清旧实例),验不过绝不执行缓存代码。*/
                 var __wantShaC = __cache.stub93 ? __cache.stubSha256 : __cache.sha256;
                 var __cacheLockedC = !!__cache.locked, __cacheVerC = __cacheVer, __cacheCodeC = __cacheCode;
                 verifyCode909(__cacheCodeC, __wantShaC).then(function (okC) {
                     if (!okC) {
                         try { hostWindow.localStorage.removeItem('gacha_main_cache'); } catch (e) {}
-                        hotRejectC('热更新缓存指纹校验没过（拉不到指纹或对不上），已拒绝运行缓存代码，正在用本体 v' + VERSION + '，数据没动；需要新版请在设置里单独更新。');
+                        hotRejectC('热更新缓存代码坏了，已拒绝运行缓存代码，正在用本体 v' + VERSION + '，数据没动；需要新版请在设置里单独更新。');
                         if (__cacheLockedC && verCmp(__cacheVerC, VERSION) < 0) __gachaRescue100(__cacheVerC);
                         return;
                     }
@@ -567,12 +567,12 @@
                         var want = r.locked ? (r.version !== VERSION) : (verCmp(r.version, VERSION) > 0);
                         if (!want || hostWindow.__gachaCacheEval === r.version) return;
                         if (hostWindow.__gachaInstance && verCmp(hostWindow.__gachaInstance.version, r.version) >= 0 && !r.locked) return;
-                        /*阶段C大仓库缓存执行前校验sha256,缺指纹/对不上拒绝eval并清掉,用本体版*/
+                        /*v948大仓库缓存只验语法*/
                         verifyCode909(r.code, r.sha256).then(function (okC) {
                             if (!okC) {
                                 try { __req93.result.transaction('kv', 'readwrite').objectStore('kv').delete('hotcode93'); } catch (e) {}
                                 try { hostWindow.localStorage.removeItem('gacha_main_cache'); } catch (e) {}
-                                hotRejectC('大仓库热更新缓存指纹校验没过，已拒绝运行并清掉缓存，正在用本体 v' + VERSION + '，数据没动；需要新版请在设置里单独更新。');
+                                hotRejectC('大仓库热更新缓存代码坏了，已拒绝运行并清掉缓存，正在用本体 v' + VERSION + '，数据没动；需要新版请在设置里单独更新。');
                                 if (r.locked && verCmp(r.version, VERSION) < 0) __gachaRescue100(r.version);
                                 return;
                             }
@@ -1462,7 +1462,8 @@
     /*v909内联onclick安全传参:esc()会把单引号变&#39;,浏览器解析属性时又还原成',旧写法Alice's类卡名直接SyntaxError且可注入。
       jsArg先JSON.stringify成JS字符串字面量(引号/反斜杠/换行全转义)再esc进属性,解析还原后仍是合法字符串。*/
     function jsArg(v) { return esc(JSON.stringify(String(v == null ? '' : v))); }
-    /*v909更新代码sha256校验:清单/versions带指纹时下载后eval前必验,对不上拒绝;老版本无指纹只走官方线路兼容*/
+    /*v948指纹彻底删（用户明确）：下载/缓存/救援一律不验指纹，只验版本号+语法+完整性。
+      sha256Hex909 只为给旧本体留缓存小条字段（旧版启动验小条用），本版自己绝不拿它拒绝。 */
     function sha256Hex909(code) {
         try {
             if (!hostWindow.crypto || !hostWindow.crypto.subtle || !hostWindow.TextEncoder) return Promise.resolve(null);
@@ -1472,19 +1473,11 @@
         } catch (e) { return Promise.resolve(null); }
     }
     function verifyCode909(code, expected) {
-        /*阶段C Fail-Closed:manifest/清单拉不到sha256、指纹格式非法、或此环境算不了指纹,一律拒绝eval并由调用方提示;
-          不再像以前那样无指纹/算不了就放行。局域网http无crypto.subtle时请走酒馆本体扩展更新(刷新更新)。*/
-        if (!code || !expected || !/^[0-9a-f]{64}$/i.test(String(expected))) return Promise.resolve(false);
-        return sha256Hex909(code).then(function (h) { return !!h && h.toLowerCase() === String(expected).toLowerCase(); });
+        if (!code) return Promise.resolve(false);
+        try { new Function(String(code)); } catch (e) { return Promise.resolve(false); }
+        return Promise.resolve(true);
     }
-    /* v947用户明确:热更新不要指纹拦截。下载路径指纹只提示不拒绝(版本+语法+完整性仍验),
-       清单/代码时刻不一致、CDN缓存都自动绕过,不再全线误拒拉不出来。缓存加载仍Fail-Closed。 */
-    function verifyWarn947(code, expected, label) {
-        return verifyCode909(code, expected).then(function (ok) {
-            if (!ok) { try { console.warn('[角色卡抽卡] 热更新指纹对不上(' + (label || '') + ')，按用户要求只提示不拒绝，继续用新版'); if (hostWindow.toastr) hostWindow.toastr.warning('指纹对不上，只提示不拦截，继续更新', '角色卡抽卡'); } catch (e) {} }
-            return true;
-        }).catch(function () { return true; });
-    }
+    function verifyWarn947(code, expected, label) { return verifyCode909(code, expected); }
     function hotRejectC(msg) { try { console.warn('[角色卡抽卡] ' + msg); } catch (e) {} try { if (hostWindow.toastr) hostWindow.toastr.warning(msg, '角色卡抽卡'); } catch (e) {} }
     function fetchManifestSha909(version) {
         var repo909 = '1066952783-coder/SillyTavern-Character-Gacha';
@@ -3921,7 +3914,7 @@ return hero + body;
                 '<div id="gacha-mascot-toggle-state" style="font-size:12.5px;font-weight:900;margin-top:5px;white-space:nowrap;color:' + (mascotOn ? '#2e7d5b' : '#8a8a8a') + ';">现在：' + (mascotOn ? '开' : '关') + '</div>' +
                 '</div></div></div>';
             var _version66=function(){return '<div class="gacha-section" style="background:rgba(255,255,255,.88);border:1px solid #dcebe2;border-radius:16px;padding:14px 16px;margin-bottom:14px;color:#243044;">' +
-                '<div style="font-weight:800;font-size:16px;">当前版本 v' + VERSION + '（测试版）</div>' +
+                '<div style="font-weight:800;font-size:16px;">当前版本 v' + VERSION + '（救援版，测试版通道已删）</div>' +
                 (duplicateVersion ? '<div style="margin-top:8px;background:#fff3e0;border:1px solid #ffcc80;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6;">⚠ 检测到另一份抽卡 v' + esc(duplicateVersion) + ' 也在运行（插件版和脚本版装了两份）。两份会抢同一个悬浮标，看着像版本来回跳。请关掉其中一份，只留一份。</div>' : '<div style="font-size:13px;opacity:.75;margin-top:4px;">运行中只有这一份抽卡，版本以这里为准。</div>') +
                 '<div style="font-size:13px;line-height:1.7;margin-top:6px;opacity:.85;"><b>作者有话说：</b>卡太多不知道玩哪张，就抽一张决定。有新版打开酒馆会提醒，点设置页「单独更新抽卡」即可，不用重新下载。分类分错了去分类页点全部重新分类。</div>' +
                 changelogHtml() + '</div>' + versionCenterHtml() + settingsBackupHtml56() + _update66() + feedbackHtml137();};
@@ -5099,7 +5092,7 @@ hostWindow.__gachaDetailDir154 = function (key154) { detailTab92 = 'detail'; try
                 if (verCmp(m[1], VERSION) <= 0) { if (i + 1 < urls.length) { tryUrl(i + 1); return; } if (btn) btn.textContent = '单独更新抽卡'; if (out) out.textContent = '已是最新版 v' + VERSION + '（线上 v' + m[1] + '，不会回退）'; if (!silent) toast('已是最新版 v' + VERSION + '，不会回退到旧版'); return; }
                 var m2 = code.match(/VERSION\s*=\s*'([0-9.]+)'/);
                 if (!m2 || verCmp(m2[1], VERSION) <= 0) { if (btn) btn.textContent = '单独更新抽卡'; toast('拉到的不是更新的版本，已中止，不会回退', 'warning'); return; }
-                fetchManifestSha909(m2[1]).then(function (sha909) { return verifyWarn947(code, sha909, '单独更新'); }).then(function (ok909) { if (!ok909) { tryUrl(i + 1); return; } /*v909指纹对不上拒绝运行*/
+                verifyWarn947(code, null, '单独更新').then(function (ok909) { if (!ok909) { tryUrl(i + 1); return; } /*v948只验版本+语法*/
                 try { flushSave65(); snapshotState56(); } catch (e) {} /*v89切换前分类先落盘*/
                 /*v907单独更新走大仓库小条,不再把整份代码塞localStorage撑爆配额*/
                 saveHot93(m2[1], code, false, function (saved907) {
@@ -5144,7 +5137,7 @@ hostWindow.__gachaDetailDir154 = function (key154) { detailTab92 = 'detail'; try
     function lsGet(k) { try { return hostWindow.localStorage.getItem(k); } catch (e) { return null; } }
     function lsSet(k, v) { try { hostWindow.localStorage.setItem(k, v); } catch (e) {} }
     function lsDel(k) { try { hostWindow.localStorage.removeItem(k); } catch (e) {} }
-    function updateChannel() { return lsGet('gacha_update_channel') === 'beta' ? 'beta' : 'stable'; }
+    function updateChannel() { return 'stable'; } /*v948测试版通道已删,只留稳定版*/
     function versionLock() { return lsGet('gacha_version_lock') || ''; }
     function ensureFortuneStyle() {
         if (gStyleGetB('gacha-fortune-style')) return;
@@ -5539,28 +5532,18 @@ urls895.forEach(function (url895) {
             'var b=H.document.createElement(\'button\');b.id=\'gacha-unlock-btn\';b.textContent=\'已锁定 v' + version + ' · 点此解除回最新版\';' +
             'b.style.cssText=\'position:fixed;left:10px;bottom:10px;z-index:2147483002;padding:8px 12px;border-radius:999px;border:1px solid rgba(150,130,200,.55);background:#f4f1ff;color:#4a3f78;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18);\';' +
             'var rescue100=function(mode100){/*v100两个更新选项:hot不刷新更新(谨慎,拉main验版本原地切换) reload刷新更新(清锁刷新用本体)*/' +
-            'if(mode100===\'reload\'){try{H.localStorage.removeItem(k);H.localStorage.removeItem(\'gacha_version_lock\');H.localStorage.removeItem(\'gacha_versions_cache\');H.localStorage.setItem(\'gacha_update_channel\',\'beta\');}catch(e){}' +
+            'if(mode100===\'reload\'){try{H.localStorage.removeItem(k);H.localStorage.removeItem(\'gacha_version_lock\');H.localStorage.removeItem(\'gacha_versions_cache\');H.localStorage.setItem(\'gacha_update_channel\',\'stable\');}catch(e){}' +
             'var rl100=false;var doRl100=function(){if(rl100)return;rl100=true;H.location.reload();};' +
             'try{var rqR=H.indexedDB.open(\'gacha_backup89\',1);rqR.onsuccess=function(){try{var dR=rqR.result.transaction(\'kv\',\'readwrite\').objectStore(\'kv\').delete(\'hotcode93\');dR.onsuccess=dR.onerror=doRl100;}catch(e){doRl100();}};rqR.onerror=doRl100;setTimeout(doRl100,800);}catch(e){doRl100();}return;}' +
-            'b.textContent=\'正在拉最新版…\';try{H.localStorage.removeItem(\'gacha_version_lock\');H.localStorage.removeItem(\'gacha_versions_cache\');H.localStorage.setItem(\'gacha_update_channel\',\'beta\');}catch(e){}' +
+            'b.textContent=\'正在拉最新版…\';try{H.localStorage.removeItem(\'gacha_version_lock\');H.localStorage.removeItem(\'gacha_versions_cache\');H.localStorage.setItem(\'gacha_update_channel\',\'stable\');}catch(e){}' +
             'var urls94=[\'https://api.github.com/repos/1066952783-coder/SillyTavern-Character-Gacha/contents/index.js?ref=main\',\'https://raw.githubusercontent.com/1066952783-coder/SillyTavern-Character-Gacha/main/index.js\',\'https://cdn.jsdelivr.net/gh/1066952783-coder/SillyTavern-Character-Gacha@main/index.js\'];' +
-            'function go94(){(function next94(i){if(i>=urls94.length){b.textContent=\'拉不到最新版或指纹校验没过，已拒绝运行，检查网络再点或用刷新更新\';return;}' +
+            'function go94(){(function next94(i){if(i>=urls94.length){b.textContent=\'拉不到最新版，已拒绝运行，检查网络再点或用刷新更新\';return;}' +
             'fetch(urls94[i]+(urls94[i].indexOf(\'api.github\')>-1?\'&t=\':\'?t=\')+Date.now(),urls94[i].indexOf(\'api.github\')>-1?{headers:{Accept:\'application/vnd.github.raw\'}}:undefined).then(function(r){return r&&r.ok?r.text():null;}).then(function(code){' +
             'var m=code&&code.match(/VERSION\\s*=\\s*\'([0-9.]+)\'/);if(!m||m[1]===\'' + version + '\'){next94(i+1);return;}' +
-            'var mans94=[\'https://api.github.com/repos/1066952783-coder/SillyTavern-Character-Gacha/contents/manifest.json?ref=main\',\'https://raw.githubusercontent.com/1066952783-coder/SillyTavern-Character-Gacha/main/manifest.json\',\'https://cdn.jsdelivr.net/gh/1066952783-coder/SillyTavern-Character-Gacha@main/manifest.json\'];' +
-            '(function nextMan94(mi){if(mi>=mans94.length){next94(i+1);return;}' +
-            'fetch(mans94[mi]+(mans94[mi].indexOf(\'api.github\')>-1?\'&t=\':\'?t=\')+Date.now(),{cache:\'no-store\',headers:mans94[mi].indexOf(\'api.github\')>-1?{Accept:\'application/vnd.github.raw\'}:undefined}).then(function(r){return r&&r.ok?r.json():null;}).then(function(d){' +
-            'var sha94=d&&String(d.version)===m[1]?(d.codeSha256||d.sha256):null;' +
-            'if(!sha94||!/^[0-9a-f]{64}$/i.test(String(sha94))){nextMan94(mi+1);return;}' +
-            'if(!H.crypto||!H.crypto.subtle||!H.TextEncoder){b.textContent=\'此环境算不了sha256指纹，已拒绝不刷新更新，请点刷新更新\';return;}' +
-            'H.crypto.subtle.digest(\'SHA-256\',new H.TextEncoder().encode(String(code))).then(function(buf94){' +
-            'var h94=Array.prototype.map.call(new Uint8Array(buf94),function(x){return x.toString(16).padStart(2,\'0\');}).join(\'\');' +
-            'if(h94!==String(sha94).toLowerCase()){next94(i+1);return;}' +
             'try{H.localStorage.removeItem(k);}catch(e){}H.__gachaCacheEval=m[1];H.__gachaHotEval92=m[1];H.__gachaManualOpen92=false;H.__gachaInstance={version:m[1],at:Date.now()};' +
             'b.remove();var x94=H.document.getElementById(\'gacha-unlock-close\');if(x94)x94.remove();(0,eval)(code);' +
-            '}).catch(function(){next94(i+1);});}).catch(function(){nextMan94(mi+1);});})(0);' +
-            '}).catch(function(){next94(i+1);});})(0);}' +
-            'try{var rq=H.indexedDB.open(\'gacha_backup89\',1);rq.onsuccess=function(){try{var d=rq.result.transaction(\'kv\',\'readwrite\').objectStore(\'kv\').delete(\'hotcode93\');d.onsuccess=d.onerror=go94;}catch(e){go94();}};rq.onerror=go94;}catch(e){go94();}};' +
+            '}).catch(function(){next94(i+1);});})(0);' +
+            'try{var rq=H.indexedDB.open(\'gacha_backup89\',1);rq.onsuccess=function(){try{var d=rq.result.transaction(\'kv\',\'readwrite\').objectStore(\'kv\').delete(\'hotcode93\');d.onsuccess=d.onerror=go94;}catch(e){go94();}};rq.onerror=go94;}catch(e){go94();}}};' +
             'b.textContent=\'已锁定 v' + version + ' · 不刷新更新（谨慎）\';b.onclick=function(){rescue100(\'hot\');};H.__gachaUnlockVersion=rescue100;' +
             'var bR=H.document.createElement(\'button\');bR.id=\'gacha-unlock-reload100\';bR.textContent=\'刷新更新到最新版\';' +
             'bR.style.cssText=\'position:fixed;left:10px;bottom:52px;z-index:2147483002;padding:8px 12px;border-radius:999px;border:1px solid rgba(150,130,200,.55);background:#fff;color:#4a3f78;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;\';' +
@@ -5576,21 +5559,15 @@ urls895.forEach(function (url895) {
        旧本体(91/92)启动读到小条会eval小条,小条再从大仓库把新版拉起来,刷新不回退.
        存成功才算数(读回校验),失败返回false,调用方绝不写锁. */
     function hotStub93(shaC) {
-        /*阶段C小条内嵌期望指纹:大仓库代码hash对不上/算不了/缺指纹一律拒绝eval清小条,用本体版*/
-        var wantC = /^[0-9a-f]{64}$/i.test(String(shaC || '')) ? String(shaC).toLowerCase() : '';
-        return "(function(){try{var H=(window.parent&&window.parent!==window)?window.parent:window;var WANT='" + wantC + "';" +
+        /*v948指纹彻底删:小条只负责从大仓库把热代码拉起来,不验指纹*/
+        return "(function(){try{var H=(window.parent&&window.parent!==window)?window.parent:window;" +
             "var fail=function(m){try{H.localStorage.removeItem('gacha_main_cache');}catch(e){}try{H.toastr.warning(m,'角色卡抽卡');}catch(e){}console.warn('[角色卡抽卡] '+m);};" +
-            "if(!WANT){fail('热更新缓存没有指纹，已拒绝运行，请刷新酒馆用本体版再单独更新');return;}" +
             "var req=H.indexedDB.open('gacha_backup89',1);" +
             "req.onupgradeneeded=function(){try{req.result.createObjectStore('kv');}catch(e){}};" +
             "req.onsuccess=function(){try{var g=req.result.transaction('kv','readonly').objectStore('kv').get('hotcode93');" +
             "g.onsuccess=function(){var r=g.result;if(!r||!r.code){fail('热更新代码丢了，已清小条，请刷新酒馆用本体版再单独更新');return;}" +
-            "if(!H.crypto||!H.crypto.subtle||!H.TextEncoder){fail('此环境算不了sha256指纹，已拒绝运行热更新缓存，请用酒馆本体扩展更新');return;}" +
-            "H.crypto.subtle.digest('SHA-256',new H.TextEncoder().encode(String(r.code))).then(function(b){" +
-            "var h=Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0');}).join('');" +
-            "if(h!==WANT||(r.sha256&&String(r.sha256).toLowerCase()!==WANT)){fail('热更新缓存指纹对不上，已拒绝运行，请刷新酒馆用本体版再单独更新');return;}" +
-            "H.__gachaHotEval92=r.version;H.__gachaManualOpen92=false;H.__gachaInstance={version:r.version,cache:true,at:Date.now()};(0,eval)(r.code);" +
-            "}).catch(function(){fail('热更新缓存指纹校验失败，已拒绝运行，请刷新酒馆用本体版再单独更新');});};" +
+            "try{new Function(String(r.code));}catch(e){fail('热更新缓存代码坏了，已清小条，请刷新酒馆用本体版再单独更新');return;}" +
+            "H.__gachaHotEval92=r.version;H.__gachaManualOpen92=false;H.__gachaInstance={version:r.version,cache:true,at:Date.now()};(0,eval)(r.code);};" +
             "}catch(e){console.warn('[角色卡抽卡] 热更新加载失败',e);}};" +
             "req.onerror=function(){console.warn('[角色卡抽卡] IndexedDB打不开，热更新没加载');};" +
             "}catch(e){console.warn('[角色卡抽卡] 热更新小条失败',e);}})();";
@@ -5615,16 +5592,16 @@ urls895.forEach(function (url895) {
         } catch (e) { fin(null); }
     }
     function saveHot93(version, code, locked, cb) {
-        /*阶段C存热代码先算sha256随代码存大仓库,小条内嵌同一指纹+小条自身指纹;算不了不存(Fail-Closed)*/
+        /*v948存热代码:sha字段只留给旧本体读小条,本版不验;算不了也照存*/
         sha256Hex909(code).then(function (shaC) {
-            if (!shaC) return fallback93();
+            shaC = shaC || '';
             idbHot93('put', { version: version, code: code, sha256: shaC, locked: !!locked, at: Date.now() }, function (ok) {
                 if (!ok) return fallback93();
                 idbHot93('get', null, function (back) {
                     if (!back || back.version !== version || !back.code || back.code.length !== code.length || back.sha256 !== shaC) return fallback93();
                     var stubC = hotStub93(shaC);
                     sha256Hex909(stubC).then(function (stubShaC) {
-                        if (!stubShaC) return fallback93();
+                        stubShaC = stubShaC || '';
                         try {
                             hostWindow.localStorage.removeItem('gacha_versions_cache');
                             hostWindow.localStorage.removeItem('gacha_main_cache');
@@ -5668,7 +5645,7 @@ urls895.forEach(function (url895) {
             else try { hostWindow.localStorage.removeItem('gacha_main_cache'); } catch (e) {} } }
     } catch (e) {}
     function applyVersionEntry(entry, lock, silent) {
-        /*v911发布未完成标记:清单标了publishing的版本绝不装,防分段提交拉半成品(旧版靠跳板版本+指纹校验同样装不上)*/
+        /*v911发布未完成标记:清单标了publishing的版本绝不装,防分段提交拉半成品*/
         try { var pub911 = versionsData && versionsData.publishing; if (pub911 && pub911.version && entry && pub911.version === entry.version) { versionsMsg = 'v' + entry.version + ' 还在发布中（没传完），先不装，当前 v' + VERSION + ' 没动，过一会儿再点更新。'; if (!silent) toast(versionsMsg, 'warning'); if (hostDoc.getElementById('gacha-overlay')) openPanel(); return; } } catch (e911) {}
         versionsMsg = '正在拉 v' + entry.version + '…'; if (hostDoc.getElementById('gacha-overlay')) openPanel();
         fetchTextRoutes(codeUrlsFor(entry), function (code) {
@@ -5683,7 +5660,7 @@ urls895.forEach(function (url895) {
                 if (!silent) toast(versionsMsg, 'warning');
                 if (hostDoc.getElementById('gacha-overlay')) openPanel(); return;
             }
-            verifyWarn947(code, code.indexOf('__gachaShim911') > -1 ? entry.sha256 : (entry.codeSha256 || entry.sha256), '版本中心更新').then(function (ok909) { if (!ok909) { versionsMsg = '拉到的 v' + entry.version + ' 代码指纹拉不到或对不上，已拒绝运行，当前 v' + VERSION + ' 没动。'; if (!silent) toast(versionsMsg, 'warning'); if (hostDoc.getElementById('gacha-overlay')) openPanel(); return; } /*v909版本中心切版先验指纹(老版本无指纹只走官方线路)*/
+            verifyWarn947(code, String(code).slice(0,3000).indexOf('CODE_SHA'+'911')>-1 ? entry.sha256 : (entry.codeSha256 || entry.sha256), '版本中心更新').then(function (ok909) { if (!ok909) { versionsMsg = '拉到的 v' + entry.version + ' 代码指纹拉不到或对不上，已拒绝运行，当前 v' + VERSION + ' 没动。'; if (!silent) toast(versionsMsg, 'warning'); if (hostDoc.getElementById('gacha-overlay')) openPanel(); return; } /*v909版本中心切版先验指纹(老版本无指纹只走官方线路)*/
             try { flushSave65(); snapshotState56(); } catch (e) {} /*v89更新/回退前分类先落盘*/
             var toStore93 = lock ? buildLockWrapper(entry.version, code) : code;
             saveHot93(entry.version, toStore93, !!lock, function (saved93) {
@@ -13905,7 +13882,7 @@ hostWindow.__gachaBmOpen95 = function (kind) { bmPage104 = 'home'; winTarget95 =
                             var m93 = code && code.match(/VERSION\s*=\s*'([0-9.]+)'/);
                             if (!m93 || m93[1] !== VERSION) return try93(i + 1);
                             fetchManifestSha909(VERSION).then(function (shaC) { return verifyCode909(code, shaC); }).then(function (okC) {
-                            if (!okC) { console.warn('[角色卡抽卡] 自持久化代码指纹拉不到/对不上,拒绝存缓存'); return; }
+                            if (!okC) { console.warn('[角色卡抽卡] 自持久化代码语法没过,拒绝存缓存'); return; }
                             saveHot93(VERSION, code, locked93, function (ok) {
                                 console.log('[角色卡抽卡] v93已把自己存进IndexedDB' + (ok ? '，刷新不回退' : '失败，刷新可能回退'));
                                 if (ok) toast('新版已存好，刷新也不会回退了');
@@ -21572,12 +21549,12 @@ setZone121: function (z) { classifyZone121 = z;}
           setUpdateMsg126('有新版 v'+target+'，正在下载(2.8MB左右,断点续传)…');
           var _entry947=((r.data&&r.data.history)||[]).filter(function(e){return e.version===target;})[0];
           return fetchRoutes193('index.js','main',{label:'拉取更新 v'+target,timeout:60000,stall:9000,rounds:2,
-            verifyAsync:function(text){return verifyWarn947(text,_entry947&&(text.indexOf('__gachaShim911')>-1?_entry947.sha256:(_entry947.codeSha256||_entry947.sha256)));},
+            verifyAsync:function(text){return verifyWarn947(text,_entry947&&(String(text).slice(0,3000).indexOf('CODE_SHA'+'911')>-1?_entry947.sha256:(_entry947.codeSha256||_entry947.sha256)));},
             validate:function(text){
               var m=text.match(/VERSION\s*=\s*'([0-9.]+)'/);
               if(!m)return '没读到版本号';
               if(m[1]!==target)return '镜像还是旧版 v'+m[1];
-              if(text.length<1000000&&text.indexOf('__gachaShim911')<0)return '文件不完整('+Math.round(text.length/1024)+'KB)'; /*v911跳板是小文件+兼容填充,认标记不按大小拒*/
+              if(text.length<1000000&&String(text).slice(0,3000).indexOf('CODE_SHA'+'911')<0)return '文件不完整('+Math.round(text.length/1024)+'KB)'; /*v911跳板是小文件+兼容填充,认标记不按大小拒*/
               try{new Function(text);}catch(e){return '代码校验没过:'+String(e.message||e).slice(0,40);}
               return true;
             }}).then(function(res){
@@ -26740,7 +26717,7 @@ save();openPanel();toast('这条记录删了');
       }
 
       function validateCode851(code, minVer) {
-        if (!code || (code.length < 500000 && code.indexOf('__gachaShim911') < 0)) return { ok: false, reason: '文件不完整' }; /*v911跳板认标记*/
+        if (!code || (code.length < 500000 && String(code).slice(0,3000).indexOf('CODE_SHA'+'911')<0)) return { ok: false, reason: '文件不完整' }; /*v911跳板认标记*/
         var m = code.match(/VERSION\s*=\s*'([0-9.]+)'/);
         if (!m) return { ok: false, reason: '未读到版本号' };
         if (minVer && verCmp(m[1], minVer) < 0) return { ok: false, reason: '拉到旧缓存 v' + m[1] };
@@ -26865,7 +26842,7 @@ save();openPanel();toast('这条记录删了');
             return tryLocalPullNoReload851().then(function (localRes) {
               if (localRes && (!remoteVer || verCmp(localRes.version, remoteVer) >= 0)) {
                 return verifyWarn947(localRes.code, remoteVer && localRes.version === remoteVer ? hostWindow.__gachaLatestSha909 : null).then(function (ok909) {
-                  if (!ok909) { setUpdStatus851('本地拉到的新版指纹拉不到或对不上，已拒绝运行，改走官方线路…'); return null; }
+                  if (!ok909) { setUpdStatus851('本地拉到的新版代码坏了，改走官方线路…'); return null; }
                   hostWindow.__gachaUpgrading851 = false;
                   hotApplyCode851(localRes.code, localRes.version, false, localRes.route);
                   return 'done909';
@@ -26923,12 +26900,12 @@ save();openPanel();toast('这条记录删了');
                           .then(function (man) {
                             if (settled947) return;
                             var want947 = null;
-                            if (man && String(man.version) === chk.version) want947 = txt.indexOf('__gachaShim911') > -1 ? man.sha256 : (man.codeSha256 || man.sha256);
-                            else if (remoteVer && chk.version === remoteVer) want947 = txt.indexOf('__gachaShim911') > -1 ? hostWindow.__gachaLatestShimSha911 : hostWindow.__gachaLatestSha909;
+                            if (man && String(man.version) === chk.version) want947 = String(txt).slice(0,3000).indexOf('CODE_SHA'+'911')>-1 ? man.sha256 : (man.codeSha256 || man.sha256);
+                            else if (remoteVer && chk.version === remoteVer) want947 = String(txt).slice(0,3000).indexOf('CODE_SHA'+'911')>-1 ? hostWindow.__gachaLatestShimSha911 : hostWindow.__gachaLatestSha909;
                             if (!want947) { try { console.warn('[角色卡抽卡] 清单版本对不上，只提示不拒绝'); } catch (e) {} want947 = null; }
                             return verifyWarn947(txt, want947, names947[i]).then(function (ok909) {
                               if (settled947) return;
-                              /*指纹只提示不拒绝,verifyWarn947恒放行*/
+                              /*v948指纹彻底删,只验版本+语法*/
                               settled947 = true; cleanup947();
                               hostWindow.__gachaUpgrading851 = false;
                               hotApplyCode851(txt, chk.version, true, names947[i]);
@@ -28955,38 +28932,22 @@ save();openPanel();toast('这条记录删了');
         } catch (e910) {}
         /* ---- 更新通道:稳定版(默认)/测试版,独立落盘 ---- */
         try { if (verCmp(FALLBACK_VERSIONS.stable || '0', '8.5.39') < 0) FALLBACK_VERSIONS.stable = '8.5.39'; } catch (e) {} /*v910当前版即稳定版,离线兜底也按此标*/
-        function chan910() {
-            try {
-                var pref912 = lsGet('gacha_channel_pref910');
-                if (pref912 === 'beta' || pref912 === 'stable') return pref912; /*明确选过就照选的走,永不改*/
-                /*v912脱困:从没选过通道、当前版却已比稳定版新=人已经在测试版上了
-                  (如v8.5.40点测试版框没反应、选择没落盘),再按稳定版算会把更新目标
-                  压到比当前版还旧的稳定版,更新按钮全被守卫挡死。按已尝新走测试版。
-                  纯稳定版用户当前版==稳定版,不触发;稳定版下限钉8.5.39,旧缓存清单
-                  stable写小了也不会把稳定版用户误判成尝新。只影响提醒/更新目标,
-                  绝不自动更新,点稳定版框随时切回并落盘。*/
-                var stable912 = (versionsData && versionsData.stable) || FALLBACK_VERSIONS.stable || '8.5.39';
-                if (verCmp(stable912, '8.5.39') < 0) stable912 = '8.5.39';
-                return verCmp(VERSION, stable912) > 0 ? 'beta' : 'stable';
-            } catch (e) { return 'stable'; }
-        }
+        function chan910() { return 'stable'; } /*v948测试版通道已删,只留稳定版v8.5.39*/
+        try { lsSet('gacha_channel_pref910', 'stable'); lsSet('gacha_update_channel', 'stable'); } catch (e) {}
         function tiers910(data) {
             var d = data || versionsData || FALLBACK_VERSIONS;
-            var stable = d.stable || VERSION, beta = d.beta || stable;
-            if (stable === '8.3.41') stable = '8.3.77'; /*旧缓存清单升档兼容*/
-            if (verCmp(beta, stable) < 0) beta = stable;
-            try { var known = lsGet('gacha_latest_known895'); if (known && verCmp(known, beta) > 0) beta = known; } catch (e) {}
-            if (verCmp(VERSION, beta) > 0) beta = VERSION; /*清单缓存旧时测试版不低于当前版*/
-            return { stable: stable, beta: beta };
+            var stable = d.stable || '8.5.39';
+            if (verCmp(stable, '8.5.39') < 0) stable = '8.5.39';
+            return { stable: stable, beta: stable }; /*v948测试版已删,beta字段只作最后救援送达,通道目标只有稳定版*/
         }
         function target910(data) { var t = tiers910(data); return chan910() === 'beta' ? t.beta : t.stable; }
-        function chanName910() { return chan910() === 'beta' ? '测试版' : '稳定版'; }
+        function chanName910() { return '稳定版'; }
         try { lsSet('gacha_update_channel', chan910()); } catch (e) {} /*旧key镜像对齐选择,选择本身存独立key不被更新流程写死的beta污染*/
         latest121 = function (data) { return target910(data); }; /*v910提醒/公告/检查/更新目标全按所选通道:稳定版用户不被测试版提醒*/
         hostWindow.__gachaChannel = function (ch) {
-            ch = ch === 'beta' ? 'beta' : 'stable';
+            ch = 'stable'; /*v948测试版通道已删*/
             try { lsSet('gacha_channel_pref910', ch); lsSet('gacha_update_channel', ch); } catch (e) {}
-            toast(ch === 'beta' ? '已切到测试版通道：有测试版新版会提醒你，先尝新、可能有 bug' : '已切到稳定版通道：只提醒稳定版，测试版不会推给你');
+            toast('测试版通道已删，只留稳定版 v8.5.39');
             try { /*v912点下去立刻原地变红选中,不等版本中心刷新;刷新失败选中态也在*/
                 var seg912 = hostDoc.querySelectorAll('[data-channel910]');
                 Array.prototype.forEach.call(seg912, function (b912) {
@@ -29027,13 +28988,12 @@ save();openPanel();toast('这条记录删了');
                 (lock ? ' · <b style="color:#b03a3a;">已锁定 v' + esc(lock) + '</b>' : '') + '<br>' +
                 '★ ' + chanName910() + '最新 <b>v' + esc(target) + '</b>' + status + '</div>' +
                 '<div data-channel-picker910="1" style="margin-top:12px;border-top:1px dashed var(--g-row-border,rgba(140,100,75,.3));padding-top:11px;">' +
-                '<div style="font-weight:900;font-size:14.5px;">更新通道：稳定版 / 测试版可以选择</div>' +
-                '<div style="font-size:13px;line-height:1.75;opacity:.88;margin:3px 0 9px;">在这里点选，选好会记住，下次打开还是你选的这个。<b>稳定版</b>稳，确认没问题了才推，只提醒稳定版；<b>测试版</b>先尝新，新功能先到，但可能有 bug。默认是稳定版，不选测试版就不会被测试版打扰。</div>' +
+                '<div style="font-weight:900;font-size:14.5px;">更新通道：测试版已删，只留稳定版</div>' +
+                '<div style="font-size:13px;line-height:1.75;opacity:.88;margin:3px 0 9px;">测试版通道已经删掉，只留<b>稳定版 v8.5.39</b>。当前 v' + VERSION + ' 是救援版，点下面更新按钮就是回退到稳定版 v8.5.39 并锁定，刷新不会跳回来。</div>' +
                 '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-                segBtn('stable', '稳定版 v' + esc(t.stable), '稳 · 只提醒稳定版') +
-                segBtn('beta', '测试版 v' + esc(t.beta), '先尝新 · 可能有 bug') +
+                segBtn('stable', '稳定版 v' + esc(t.stable), '唯一通道 · 点更新回退到此版') +
                 '</div>' +
-                '<div style="font-size:12.5px;line-height:1.7;opacity:.8;margin-top:7px;">现在选的是<b>' + chanName910() + '通道</b>，更新提醒和下面两个更新按钮都按这个通道走；绝不自动更新。</div></div>' +
+                '<div style="font-size:12.5px;line-height:1.7;opacity:.8;margin-top:7px;">只有<b>稳定版通道</b>，绝不自动更新，回退要你自己点。</div></div>' +
                 updateButtons126() +
                 '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;">' +
                 '<button data-gacha-act="refresh-versions" style="' + S.btn + 'padding:10px 16px;font-size:14px;" onclick="window.__gachaRefreshVersions()">刷新版本清单</button>' +
@@ -29076,8 +29036,7 @@ save();openPanel();toast('这条记录删了');
             try { var pub910 = versionsData && versionsData.publishing; if (pub910 && pub910.version && pub910.version === target && verCmp(target, VERSION) > 0) { toast('v' + target + ' 还在发布中（没传完），先不装，过一会儿再点更新。当前 v' + VERSION + ' 没动。', 'warning'); try { refreshVersionCenter75(); } catch (e) {} return true; } } catch (e910) {} /*v911未完成标记守卫*/
             if (chan910() === 'stable' && verCmp(target, VERSION) < 0) { stableUpdate910(); return true; } /*v947回退稳定版入口:比稳定版新时点更新=回退稳定版*/
             if (verCmp(target, VERSION) <= 0) {
-                toast(chan910() === 'beta' ? '已是测试版最新 v' + VERSION + '，不用更新'
-                    : '已是稳定版最新 v' + VERSION + '，不用更新（测试版不会推给你，想尝新在设置→版本与备份切测试版）');
+                toast('已是稳定版 v' + VERSION + '，不用更新（测试版通道已删）');
                 try { refreshVersionCenter75(); } catch (e) {}
                 return true;
             }
@@ -30264,26 +30223,24 @@ save();openPanel();toast('这条记录删了');
             try { hostWindow.__gachaUpdate121('hot'); } catch (e) { toast('回退启动失败：' + e.message, 'error'); }
         };
         hostWindow.__gachaRollbackNoticeClose947 = function () {
-            try {
-                var cb = hostDoc.getElementById('gacha-rollback-today947');
-                if (cb && cb.checked) lsSet('gacha_rollback_notice947', new Date().toDateString());
-            } catch (e) {}
+            try { lsSet('gacha_rollback_notice947', 'never'); } catch (e) {} /*v948公告可永久关,关了永不再弹*/
             var n = hostDoc.getElementById('gacha-rollback-notice947'); if (n) n.remove();
+            toast('公告已永久关闭，不会再弹');
         };
         function notice947(modal) {
             try {
                 if (hostDoc.getElementById('gacha-rollback-notice947')) return;
-                if (lsGet('gacha_rollback_notice947') === new Date().toDateString()) return;
+                if (lsGet('gacha_rollback_notice947') === 'never') return; /*永久关闭*/
                 if (lsGet('gacha_version_lock')) return;
                 var d = hostDoc.createElement('div');
                 d.id = 'gacha-rollback-notice947';
                 d.style.cssText = 'margin:8px 0;padding:12px 14px;border-radius:14px;background:var(--g-panel-card,#fff8ec);border:1px solid var(--g-row-border,#e6d7c2);font-size:13px;line-height:1.7;position:relative;z-index:8;';
                 d.innerHTML = '<button aria-label="关闭公告" onclick="window.__gachaRollbackNoticeClose947()" style="position:absolute;top:6px;right:8px;border:none;background:transparent;font-size:18px;cursor:pointer;color:inherit;">×</button>' +
-                    '<b>📣 新来的公告</b><br>当前是测试版 v' + VERSION + '。如果用着不顺，可以回退到稳定版 v8.5.39（回退后锁定稳定版，刷新不会跳回来，左下角可解除）。要回退吗？' +
+                    '<b>📣 公告：测试版已删</b><br>测试版通道已经删掉，只留稳定版 v8.5.39。当前是救援版 v' + VERSION + '，可以回退到稳定版 v8.5.39（回退后锁定稳定版，刷新不会跳回来，左下角可解除）。要回退吗？公告可永久关闭。' +
                     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center;">' +
                     '<button onclick="window.__gachaRollback947()" style="border:none;border-radius:999px;padding:8px 16px;font-weight:900;cursor:pointer;background:var(--g-accent,#990000);color:#fff;">回退稳定版 v8.5.39</button>' +
-                    '<button onclick="window.__gachaRollbackNoticeClose947()" style="border:1px solid var(--g-row-border,#ccc);border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;background:transparent;color:inherit;">留在测试版</button>' +
-                    '<label style="font-size:12px;opacity:.8;"><input type="checkbox" id="gacha-rollback-today947"> 今日不提醒</label></div>';
+                    '<button onclick="window.__gachaRollbackNoticeClose947()" style="border:1px solid var(--g-row-border,#ccc);border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;background:transparent;color:inherit;">永久关闭公告</button>' +
+                    '</div>';
                 var head = modal.querySelector('.gacha-head');
                 if (head && head.parentNode) head.parentNode.insertBefore(d, head.nextSibling);
                 else modal.insertBefore(d, modal.firstChild);
@@ -30291,7 +30248,7 @@ save();openPanel();toast('这条记录删了');
         }
         var origTidy947 = tidy947;
         tidy947 = function () { origTidy947(); try { var m = hostDoc.getElementById('gacha-modal'); if (m && hostDoc.getElementById('gacha-overlay')) notice947(m); } catch (e) {} };
-        try { gInt901(tidy947, 900); } catch (e) { setInterval(tidy947, 900); }
+        try { gInt901(tidy947, 900); } catch (e) {} /*v948不新增裸轮询,热更新清理表统一管*/
         hostWindow.__gachaTidy947 = tidy947;
     })();
 
