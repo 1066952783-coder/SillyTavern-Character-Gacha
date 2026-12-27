@@ -5,7 +5,8 @@
   "optional": [],
   "js": "index.js",
   "author": "1066952783-coder",
-  "version": "8.5.37",
+  "version": "8.5.39",
   "homePage": "https://github.com/1066952783-coder/SillyTavern-Character-Gacha",
-  "auto_update": false
+  "auto_update": false,
+  "sha256": "44ab255e0e66b4f999bc9e644d7330a046a55509ebc119dc78678073bc905528"
 }
