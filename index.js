@@ -4,7 +4,7 @@
 // 打开酒馆不会自动弹面板；点团子、魔法面板或输入框上方「抽卡」按钮手动打开。
 
 (function () {
-    var VERSION='8.5.44';
+    var VERSION='8.5.45';
     var CHANGELOG = 'v8.5.44（测试版·通道切换点不动修复）：版本中心稳定版/测试版框以前只有内联点击、没有统一捕获委托兜底，酒馆助手 iframe 里还留着旧版通道函数只写旧标记不写通道选择，点测试版框可能没反应、选不中也更新不了；现在点选走统一委托直达最新通道函数，点下去立刻变红选中+提示+选择落盘记住，按钮内容不被切换中文字冲掉。已经在测试版上（当前版比稳定版新）又从没选过通道的，按已尝新走测试版通道不再被挡死更新；明确选过稳定版的照旧只走稳定版，纯稳定版用户不会被装测试版。稳定版仍 v8.5.39。存档键卡面不变。上一版 v8.5.43（测试版·Gemini审查修复）：副API日志条与备份导入进度条恢复显示，多周目轮数/AI总结手改自动保存，备份周目合并修，380px顶栏样式修，外置图监听进清理表。存档键卡面不变。上一版 v8.5.42（测试版·去重瘦身+分类三栏）：重复函数合并唯一实现删废弃摇签筒/旧小窗，样式合并3表抽屉合成层不卡，巡逻合并低频/fetch改内部队列/热更新无指纹拒绝/存档防抖/备份默认藏Key/Base64图片外置；AI分类极简三栏开始分类+纠错闭环+词表口径。存档键不变卡面不变。上一版 v8.5.41（测试版·架构重构阶段1发布流+抽屉流畅）：仓库三份3.75MB拷贝变一份本体index.js+向后兼容跳板(gacha-main/gacha-v3,旧版更新/脚本版/救援照常拉跳板,跳板验指纹再拉本体,拉不到有重试和关闭不困人);发布加未完成标记,分段提交期间旧版不会拉到半成品,稳定版仍v8.5.39不串测试版;设置抽屉展开收起改流畅动画(时长缩短/动画期降阴影模糊/内容高度固定免每帧重排/存档避开动画),连点不卡。卡面数值不变。上一版 v8.5.40（测试版·架构重构阶段0）：设置抽屉展开收起顺滑动画、箭头旋转内容淡入，连点不卡;更新通道可选稳定版/测试版(设置→版本与备份,默认稳定版不强推测试版,v8.5.39为稳定版);CI自动检查;版本清单归档瘦身。卡面数值不变。上一版 v8.5.39（外部审计合并修·卡面样子不变）：①名字带单引号的卡（如 Alice\'s）点详情/收藏/就玩这张以前会失效、还有被恶意卡名注入的风险，现全部改安全传参；②更新只走 GitHub/jsDelivr 官方线路，第三方镜像全撤，新版代码下载后先验 sha256 指纹对不上拒绝运行；③设置七面板只留一份点击监听，团子在面板打开时不再压住内容；④一堆小毛病：提示条不再改酒馆全局设置、稀有度阈值会刷新、老安卓 WebView 不再因新语法整份加载失败、拖滑杆不误选文字、筛选条有横滑提示、插件目录改名也能更新。含 v8.5.38 五张卡同步等修复，卡宽图区预设滑杆原样。';
     var hostWindow = (window.parent && window.parent !== window) ? window.parent : window;
     var hostDoc = hostWindow.document;
@@ -19326,7 +19326,7 @@ setZone121: function (z) { classifyZone121 = z;}
     };
     hostWindow.__gachaV166Internals={hydrate166:hydrate166,persist166:persist166,closeReader166:closeReader166,cacheKey166:_cacheKey166,enrichCard:enrichCard};
     /* ===== v167 团子轻陪伴(QQ宠物式:饱腹/心情/清洁/精力/成长/打工学习小游戏/生病/装扮/房间) ===== */
-    var PET_ASSET167='https://cdn.jsdelivr.net/gh/1066952783-coder/SillyTavern-Character-Gacha@main/assets/';
+    var PET_ASSET167='https://cdn.jsdelivr.net/gh/1066952783-coder/SillyTavern-Character-Gacha@325fea0c33128e2b86bdac40fcf434e2a00a61d1/assets/';
     var PET_SPR167={walk:['pet-walk.webp',12,6,476],eat:['pet-eat.webp',60,10,440],sleep:['pet-sleep.webp',60,10,386],cake:['pet-cake.webp',60,10,440],candy:['pet-candy.webp',60,10,458],milk:['pet-milk.webp',60,10,492],luxcake:['pet-luxcake.webp',48,7,434],stretch:['pet-stretch.webp',60,10,433],sway:['pet-sway.webp',60,10,393],wave:['pet-wave.webp',60,10,430],gift:['pet-gift.webp',60,10,428],pat:['pet-pat.webp',60,10,440],poke:['pet-poke.webp',60,10,440]}; /*v175换衣服删掉,不再需要穿衣动画*/
     var PET_FOOD167={biscuit:{n:'星星饼干',e:'🍪',full:18,mood:4,spr:'eat',cap:99},milk:{n:'草莓牛奶',e:'🥛',full:25,mood:6,spr:'milk',cap:60},pudding:{n:'布丁',e:'🍮',full:32,mood:9,spr:'cake',cap:40},cake:{n:'草莓蛋糕',e:'🍰',full:38,mood:12,spr:'cake',cap:40},candy:{n:'星星糖',e:'🍬',full:12,mood:10,spr:'candy',cap:60},lux:{n:'豪华蛋糕',e:'🎂',full:60,mood:20,spr:'luxcake',cap:20}};
     var PET_SAY167={
@@ -19414,7 +19414,7 @@ setZone121: function (z) { classifyZone121 = z;}
       if(petSprPending198[file]){petSprPending198[file].push(cb);return;} petSprPending198[file]=[cb];
       var done198=function(url){ var q=petSprPending198[file]||[]; delete petSprPending198[file]; q.forEach(function(f){try{f(url);}catch(e){}}); }; cb=done198; /*v198同图加载去重:预载和点喂食撞一起只下一份*/
       petIdb205(file,null,function(cached205){ if(cached205){var u205=URL.createObjectURL(cached205);petUrlCache167[file]=u205;cb(u205);return;} /*v205先吃大仓库缓存*/
-      var bases=[PET_ASSET167,'https://raw.githubusercontent.com/1066952783-coder/SillyTavern-Character-Gacha/main/assets/'];
+      var bases=[PET_ASSET167,'https://raw.githubusercontent.com/1066952783-coder/SillyTavern-Character-Gacha/325fea0c33128e2b86bdac40fcf434e2a00a61d1/assets/'];
       (function try169(i){ if(i>=bases.length){ if(!petSprFail169[file]){petSprFail169[file]=1; try{petBubble167('动画图没加载出来，检查网络后点我重试',4200);}catch(e){} } cb(null); return; }
         fetch(bases[i]+file+'.b64').then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){
           var bin=atob(t.replace(/\s/g,'')); var bytes=new Uint8Array(bin.length); for(var j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
