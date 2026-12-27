@@ -1,11 +1,21 @@
 {
   "stable": "8.5.39",
-  "beta": "8.5.43",
+  "beta": "8.5.44",
   "legacy": "8.3.41",
-  "channelNote": "stable=8.5.39稳定版(ref钉住发布commit,稳定通道按此拉取绝不装测试版),beta=8.5.43测试版;默认稳定版不强推测试版,设置→版本与备份可选通道。本体只有index.js一份,gacha-main/gacha-v3为向后兼容跳板;history条目sha256=跳板指纹(旧版验),codeSha256=本体指纹。",
+  "channelNote": "stable=8.5.39稳定版(ref钉住发布commit,稳定通道按此拉取绝不装测试版),beta=8.5.44测试版;默认稳定版不强推测试版,设置→版本与备份可选通道。本体只有index.js一份,gacha-main/gacha-v3为向后兼容跳板;history条目sha256=跳板指纹(旧版验),codeSha256=本体指纹。",
   "archive": "versions-archive.json",
   "archiveNote": "history 只保留最近 20 条；更早的在同仓库根目录 versions-archive.json，可经 GitHub/raw/jsDelivr 同线路拉取。现行版本中心只推最新版、无旧版回退列表，更新检测只读 stable/beta/legacy 与 history 中最新条目的指纹，归档不影响旧版更新到最新；legacy 条目（8.3.41）在归档文件中。",
   "history": [
+    {
+      "version": "8.5.44",
+      "date": "2026-12-27",
+      "ref": "main",
+      "feature": "测试版·通道切换点不动修复",
+      "sha256": "69b1fd633f997eb4ad2408efb16f6d7e3693a816af6be9eab1b4392d1fd5f825",
+      "codeSha256": "7c1e078e7f8dff633e403d20d41fe1d7e1f4482cd35ecc99294b07a6e85dbb69",
+      "notes": "v8.5.44 测试版（beta），稳定版仍 v8.5.39。版本中心稳定版/测试版框点不动修复:通道框加统一捕获委托直达最新函数,iframe旧函数拷贝同步,点下去立刻变红选中+提示+选择落盘,按钮内容不被冲掉;已在测试版又没选过通道的不再被更新守卫挡死,明确选过稳定版的照旧只走稳定版,纯稳定版不装测试版。存档键卡面不变。",
+      "channel": "beta"
+    },
     {
       "version": "8.5.43",
       "date": "2026-12-27",
@@ -152,10 +162,5 @@
       "feature": "直播A真沉浸",
       "notes": "收藏直播照新方案A:人物整屏铺满脸靠上,标签筛选抽屉进入按钮跟主美化,跟手拖动松手吸附到头橡皮筋,底部毛玻璃胶囊,珍珠白退出常驻清屏也在,评论两条不挡脸,弹幕按标签可关能发。抽卡上下滑照旧删只留横滑。含8.5.24。"
     }
-  ],
-  "publishing": {
-    "version": "8.5.44",
-    "since": "2026-12-27T09:09:58.472Z",
-    "note": "发布中：本体/跳板/清单分段提交未完成，旧版不会被公告此版，新版客户端拒绝安装此版；完成态由 release.mjs 清除此标记。"
-  }
+  ]
 }
