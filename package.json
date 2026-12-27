@@ -1,0 +1,19 @@
+{
+  "description": "今日翻牌 SillyTavern 插件的本地/CI 检查（插件本体零依赖，jsdom 仅供回归测试）",
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "sillytavern-character-gacha",
+  "private": true,
+  "scripts": {
+    "check:syntax": "node --check index.js && node --check gacha-main.js && node --check gacha-v3.js && node --check feedback-worker/worker.js && node --check feedback-worker/test-worker.mjs && node --check tests/regression-902.js && node --check scripts/check-versions.mjs",
+    "check:versions": "node scripts/check-versions.mjs",
+    "test": "npm run check:syntax && npm run check:versions && npm run test:worker && npm run test:regression",
+    "test:regression": "node tests/regression-902.js",
+    "test:worker": "node feedback-worker/test-worker.mjs"
+  },
+  "version": "8.5.40"
+}
