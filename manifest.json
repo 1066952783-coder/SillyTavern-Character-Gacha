@@ -5,8 +5,11 @@
   "optional": [],
   "js": "index.js",
   "author": "1066952783-coder",
-  "version": "8.5.40",
+  "version": "8.5.43",
   "homePage": "https://github.com/1066952783-coder/SillyTavern-Character-Gacha",
   "auto_update": false,
-  "sha256": "d5fd212f2f9eec26fcbf7bf6b5fddbc466991c07cd83822324c0d4202997f0be"
+  "sha256": "22a5db70dbc2180a614a125108b29328ad2569a104e51539125ed55c14312250",
+  "codeSha256": "17b90a9af5f994908db53308810bed0bd67ae542ee4b0b94c5165ff8a717274a",
+  "codeFile": "index.js",
+  "shimFile": "gacha-main.js"
 }
