@@ -1,0 +1,21 @@
+{
+  "state": "publishing",
+  "version": "8.5.43",
+  "stable": "8.5.39",
+  "beta": "8.5.40",
+  "codeFile": "index.js",
+  "shimFiles": [
+    "gacha-main.js",
+    "gacha-v3.js"
+  ],
+  "codeSha256": "17b90a9af5f994908db53308810bed0bd67ae542ee4b0b94c5165ff8a717274a",
+  "shimSha256": "22a5db70dbc2180a614a125108b29328ad2569a104e51539125ed55c14312250",
+  "commitOrder": [
+    "versions.json+release-state.json(未完成标记,--begin)",
+    "index.js",
+    "gacha-main.js+gacha-v3.js",
+    "manifest.json",
+    "versions.json+release-state.json(完成态,最后公告)"
+  ],
+  "note": "推送时先 --begin 写未完成标记再分段提交，最后提交完成态 versions/release-state 公告新版；详见 RELEASE.md。本地生成完成不等于已推送。"
+}
