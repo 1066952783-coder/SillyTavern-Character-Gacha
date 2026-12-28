@@ -1,11 +1,11 @@
 {
   "state": "complete",
-  "version": "8.5.49",
-  "stable": "8.5.49",
+  "version": "8.5.50",
+  "stable": "8.5.50",
   "codeFile": "index.js",
   "shimFiles": [
     "gacha-main.js",
     "gacha-v3.js"
   ],
-  "note": "v8.5.49稳定版;功能同8.5.39,只删更新多余校验。"
+  "note": "v8.5.50稳定版;备份瘦身+旧胖备份直接导入+抽屉默认只放常用几项。"
 }
