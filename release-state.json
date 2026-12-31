@@ -1,11 +1,11 @@
 {
   "state": "complete",
-  "version": "8.5.51",
-  "stable": "8.5.51",
+  "version": "8.5.53",
+  "stable": "8.5.53",
   "codeFile": "index.js",
   "shimFiles": [
     "gacha-main.js",
     "gacha-v3.js"
   ],
-  "note": "v8.5.51稳定版;团子动画素材钉旧提交修复全部动画+团子动画可关闭开关。"
+  "note": "v8.5.53稳定版;待会玩/回位/分类全显/暂时不想玩/首屏见卡,带跳转错人修复。"
 }
