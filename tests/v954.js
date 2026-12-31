@@ -1,0 +1,31 @@
+const fs=require('fs');const path=require('path');
+let JSDOM;try{({JSDOM}=require('jsdom'));}catch(e){({JSDOM}=require('../test-env/node_modules/jsdom'));}
+const code=fs.readFileSync(path.join(__dirname,'..','index.js'),'utf8');
+let p=0,f=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?p++:f++;};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+ ok('版本8.5.54',code.includes("VERSION='8.5.54'"));
+ ok('无待会玩按钮墙',!code.includes("♡ 待会玩 · ')+esc(r.card.name)"));
+ ok('卡下一行三入口',code.includes('data-stash-play954')&&code.includes('data-stash-add954')&&code.includes('data-stash-open954'));
+ ok('待会玩列表行头像文字链',code.includes('data-stash-row954')&&code.includes("g953-link\" onclick=\"window.__gachaStashGo953"));
+ ok('抽法记录限定池折叠',code.includes("wrapMany954(nodes,'抽法'")&&code.includes("wrap954(rec,'抽卡记录'")&&code.includes("wrap954(rit,'今日限定池'"));
+ ok('标签墙隐藏同一选择器',code.includes('data-tag-wall954')&&code.includes('__gachaSelOpen953'));
+ ok('分类折叠',code.includes("wrap954(box,'可疑再分'")&&code.includes("wrap954(box,'发现分错了'")&&code.includes('试分 · 标签表 · 提示词'));
+ ok('无指纹无避雷池',!code.includes('codeSha256')&&!code.includes('避雷池'));
+ const dom=new JSDOM('<!doctype html><html><head></head><body><div id="chat"></div></body></html>',{url:'http://localhost/',runScripts:'dangerously',pretendToBeVisual:true});
+ const w=dom.window;w.matchMedia=w.matchMedia||(q=>({matches:false,media:q,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}}));
+ w.IntersectionObserver=class{observe(){}unobserve(){}disconnect(){}};w.ResizeObserver=class{observe(){}unobserve(){}disconnect(){}};
+ const chars=[{name:'甲',avatar:'a.png',description:'校园'},{name:'乙',avatar:'b.png',description:'古风'}];
+ w.SillyTavern={getContext:()=>({characters:chars,chat:[],tags:[],tag_map:{},selectCharacterById:i=>{w.__jumped=i;}})};
+ w.toastr={success(){},warning(){},error(){},info(){},clear(){},options:{}};w.eventOn=()=>{};w.eventEmit=()=>{};
+ w.fetch=()=>Promise.reject(new Error('offline'));w.confirm=()=>true;
+ const sc=w.document.createElement('script');sc.textContent=code;w.document.body.appendChild(sc);
+ await sleep(500);
+ ok('v954层加载',!!w.__gachaV954);
+ w.__gachaStashToggle953('a.png'); w.__gachaStashOpen953();
+ const sheet=w.document.getElementById('gacha-sheet953');
+ ok('待会玩抽屉列表行有头像',!!sheet&&!!sheet.querySelector('[data-stash-row954] img'));
+ ok('去聊是文字链非大按钮',!!sheet&&!sheet.querySelector('.g953-primary'));
+ w.__gachaSheetClose953(); ok('抽屉可关退出常驻',!w.document.getElementById('gacha-sheet953'));
+ console.log(`\nv954: ${p} PASS / ${f} FAIL`);process.exit(f?1:0);
+})();

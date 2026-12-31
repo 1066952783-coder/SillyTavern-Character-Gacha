@@ -4,7 +4,7 @@ const code=fs.readFileSync(path.join(__dirname,'..','index.js'),'utf8');
 let p=0,f=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?p++:f++;};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
- ok('版本8.5.53',code.includes("VERSION='8.5.53'"));
+ ok('版本8.5.54',code.includes("VERSION='8.5.54'"));
  ok('无避雷入口文案',!code.includes('避雷池')&&code.includes('暂时不想玩'));
  ok('无指纹字段',!code.includes('codeSha256'));
  const dom=new JSDOM('<!doctype html><html><head></head><body><div id="chat"></div></body></html>',{url:'http://localhost/',runScripts:'dangerously',pretendToBeVisual:true});

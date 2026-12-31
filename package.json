@@ -25,5 +25,5 @@
     "test:backup": "node tests/backup-950.js",
     "test:petanim": "node tests/pet-anim-951.js"
   },
-  "version": "8.5.53"
+  "version": "8.5.54"
 }
