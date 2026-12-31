@@ -1,12 +1,13 @@
 import worker from './worker.js';
 const store = new Map();
+const metaStore = new Map();
 const env = { ADMIN_TOKEN: 'test-token-123456', FB_KV: {
   async get(k){ return store.has(k)?store.get(k):null; },
-  async put(k,v){ store.set(k,String(v)); },
-  async delete(k){ store.delete(k); },
+  async put(k,v,opts){ store.set(k,String(v)); if(opts&&opts.metadata) metaStore.set(k,opts.metadata); },
+  async delete(k){ store.delete(k); metaStore.delete(k); },
   async list({prefix,limit=1000,cursor}){ const all=[...store.keys()].filter(k=>k.startsWith(prefix)); const off=cursor?parseInt(cursor,10):0;
     const page=all.slice(off,off+limit); const done=off+page.length>=all.length;
-    return { keys:page.map(name=>({name})), list_complete:done, cursor:done?undefined:String(off+page.length) }; }
+    return { keys:page.map(name=>({name,metadata:metaStore.get(name)})), list_complete:done, cursor:done?undefined:String(off+page.length) }; }
 }};
 let pass=0, fail=0; const ok=(c,n)=>{ c?pass++:fail++; console.log((c?'PASS ':'FAIL ')+n); };
 const post=(path,body,headers={})=>worker.fetch(new Request('https://x'+path,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)}),env);
@@ -40,7 +41,7 @@ r=await worker.fetch(new Request('https://x/admin/api/item?receipt='+rc,{headers
 ok(d.ok&&d.item.messages.length===5&&!('queryHash' in d.item),'admin item detail thread');
 r=await worker.fetch(new Request('https://x/admin/api/item?receipt=FB-XXXXXX',{headers:{Authorization:'Bearer test-token-123456'}}),env); ok(r.status===404,'admin item 404');
 let gets=0; const origGet=env.FB_KV.get.bind(env.FB_KV); env.FB_KV.get=async k=>{gets++;return origGet(k);};
-for(let i=0;i<59;i++){ await post('/feedback',{type:'other',content:'批量反馈 '+i,idem:'bulk-'+i,client:'cb'+i,queryKey:'qk12345'+i}); }
+for(let i=0;i<59;i++){ await post('/feedback',{type:'other',content:'批量反馈 '+i,idem:'bulk-'+i,client:'cb'+i,queryKey:'qk12345'+i},{'CF-Connecting-IP':'10.1.0.'+i}); }
 gets=0;
 r=await worker.fetch(new Request('https://x/admin/api/list?limit=20&offset=0',{headers:{Authorization:'Bearer test-token-123456'}}),env); d=await r.json();
 ok(d.ok&&d.total===60&&d.items.length===20&&d.nextOffset===20,'list pagination 60 total');
@@ -127,5 +128,30 @@ ok(html3.includes('rebuildIndex')&&html3.includes('重建索引'),'admin rebuild
 ok(html3.includes('if(saving)return')&&html3.includes('发送中…')&&html3.includes('finally'),'admin save global lock + sending + finally');
 ok(html3.includes('saveReply(this)')&&html3.includes("mark(\\'seen\\',this)"),'admin save/mark pass button');
 ok(html3.includes('saveIdemKey')&&html3.includes('body.idem=saveIdem'),'admin same-draft idem reuse');
+
+// ---- v8.5.55 安全与免费层加固测试 ----
+// 1) IP-only 主限流: 同一 IP 伪造 16 个不同 client，第 16 次必被 429 拦截
+let ipOk=0;
+for(let i=0;i<15;i++){ r=await post('/feedback',{type:'other',content:'防刷测试 '+i,idem:'iprl-'+i,client:'spoof-'+i,queryKey:'qk123456'},{'CF-Connecting-IP':'20.20.20.20'}); if(r.status===200)ipOk++; }
+ok(ipOk===15,'IP-only rate limit: first 15 allowed ('+ipOk+')');
+r=await post('/feedback',{type:'other',content:'第16次换client绕过',idem:'iprl-16',client:'spoof-16',queryKey:'qk123456'},{'CF-Connecting-IP':'20.20.20.20'});
+ok(r.status===429,'IP-only rate limit blocks client spoofing on 16th');
+// 2) Body 大小上限 16KB -> 413
+r=await post('/feedback',{type:'bug',content:'A'.repeat(18000),idem:'big-1',client:'cbig',queryKey:'qk123456'},{'CF-Connecting-IP':'20.20.20.21'});
+ok(r.status===413,'oversized body >16KB rejected with 413');
+// 3) GET /feedback/:id 支持 X-Query-Key header 且 60次/小时限流
+r=await get('/feedback/'+rc,{'X-Query-Key':'qk123456','CF-Connecting-IP':'20.20.20.22'}); d=await r.json();
+ok(r.status===200&&d.ok,'GET /feedback/:id accepts X-Query-Key header');
+let qHits=0; for(let i=0;i<59;i++){ r=await get('/feedback/'+rc,{'X-Query-Key':'qk123456','CF-Connecting-IP':'20.20.20.22'}); if(r.status===200)qHits++; }
+ok(qHits===59,'GET /feedback/:id allows up to 60/hr');
+r=await get('/feedback/'+rc,{'X-Query-Key':'qk123456','CF-Connecting-IP':'20.20.20.22'});
+ok(r.status===429,'GET /feedback/:id blocks 61st query with 429');
+// 4) buildIndex 使用 KV metadata，0 次额外 item get()
+gets=0;
+r=await post('/admin/api/rebuild-index',{},{...AUTH,'CF-Connecting-IP':'10.0.0.9'}); d=await r.json();
+ok(r.status===200&&d.ok&&gets<=3,'rebuild-index uses KV metadata with minimal gets='+gets);
+// 5) /admin 安全响应头 (CSP + X-Frame-Options)
+r=await get('/admin');
+ok(r.headers.get('x-frame-options')==='DENY'&&String(r.headers.get('content-security-policy')||'').includes("frame-ancestors 'none'"),'/admin sets CSP and X-Frame-Options DENY');
 
 console.log(`worker multi-round: ${pass} PASS / ${fail} FAIL`); process.exit(fail?1:0);

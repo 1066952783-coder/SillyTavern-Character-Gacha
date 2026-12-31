@@ -1,20 +1,39 @@
 // 今日翻牌 · 反馈直达 Worker (Cloudflare free tier, KV binding: FB_KV, secret: ADMIN_TOKEN)
 // No Discord. Players submit in-plugin; author reads/replies at /admin.
 const TYPES = ['bug', 'wish', 'beauty', 'other'];
-const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,Authorization' };
+const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Query-Key' };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors } });
 // admin 接口同源使用,不回 CORS *(插件的公开接口仍走上面的 cors)
 const adminJson = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+const htmlSecHeaders = {
+  'Content-Type': 'text/html; charset=utf-8',
+  'X-Frame-Options': 'DENY',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Content-Security-Policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'"
+};
 async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s))); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 const clean = (v, n) => String(v == null ? '' : v).slice(0, n).trim();
+function safeEqHash(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || !a.length || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+async function readJsonBody(req, maxBytes = 16384) {
+  const cl = parseInt(req.headers.get('Content-Length') || '0', 10);
+  if (cl > maxBytes) return { tooLarge: true, body: null };
+  const txt = await req.text().catch(() => null);
+  if (txt == null) return { tooLarge: false, body: null };
+  if (new TextEncoder().encode(txt).length > maxBytes) return { tooLarge: true, body: null };
+  try { return { tooLarge: false, body: JSON.parse(txt) }; } catch (e) { return { tooLarge: false, body: null }; }
+}
 // 管理员令牌:两边先 hash 成等长串再逐字异或比较,不因对错位置提前返回
 async function tokenOk(req, env) {
   const h = req.headers.get('Authorization') || '';
   const given = h.startsWith('Bearer ') ? h.slice(7) : '';
-  const a = await sha(given), b = await sha(env.ADMIN_TOKEN || '');
-  let diff = (given && env.ADMIN_TOKEN) ? 0 : 1;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
+  if (!given || !env.ADMIN_TOKEN) return false;
+  return safeEqHash(await sha(given), await sha(env.ADMIN_TOKEN));
 }
 function receipt() { const c = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; const a = new Uint8Array(6); crypto.getRandomValues(a); for (const x of a) s += c[x % c.length]; return 'FB-' + s; }
 function messagesOf(rec){ if(Array.isArray(rec.messages)&&rec.messages.length) return rec.messages; const m=[{role:'player',content:rec.content||'',at:rec.created||Date.now()}]; if(rec.reply) m.push({role:'author',content:rec.reply,at:rec.updated||rec.created||Date.now()}); return m; }
@@ -44,12 +63,16 @@ async function upsertIndex(env, rec) {
   await env.FB_KV.put('fb:index', JSON.stringify(idx));
 }
 async function buildIndex(env) {
-  // cursor 循环拉完所有 fb:item: 直到 list_complete,不再只看前 200/1000 条截断丢帖
+  // cursor 循环拉完所有 fb:item: 直到 list_complete；优先读 KV metadata 免掉 N 次 get() 防止超 50 子请求上限
   const idx = [];
   let cursor;
   do {
     const list = await env.FB_KV.list({ prefix: 'fb:item:', limit: 1000, ...(cursor ? { cursor } : {}) });
-    for (const k of list.keys) { const v = await env.FB_KV.get(k.name); if (v) { try { idx.push(summaryOf(JSON.parse(v))); } catch (e) {} } }
+    for (const k of list.keys) {
+      if (k.metadata && k.metadata.receipt) { idx.push(k.metadata); continue; }
+      const v = await env.FB_KV.get(k.name);
+      if (v) { try { idx.push(summaryOf(JSON.parse(v))); } catch (e) {} }
+    }
     if (list.list_complete || !list.cursor || list.cursor === cursor) break;
     cursor = list.cursor;
   } while (cursor);
@@ -67,7 +90,9 @@ export default {
       if (url.pathname === '/health') return json({ ok: true, service: 'gacha-feedback' });
 
       if (req.method === 'POST' && url.pathname === '/feedback') {
-        const body = await req.json().catch(() => null);
+        const parsed = await readJsonBody(req, 16384);
+        if (parsed.tooLarge) return json({ ok: false, error: '反馈内容太大啦，请精简后再试' }, 413);
+        const body = parsed.body;
         if (!body || body.website) return json({ ok: false, error: '提交无效' }, 400);
         const type = TYPES.includes(body.type) ? body.type : 'other';
         const content = clean(body.content, 2000);
@@ -80,9 +105,13 @@ export default {
         const idemKey = 'fb:idem:' + await sha(idem);
         const old = await env.FB_KV.get(idemKey);
         if (old) return json({ ok: true, receipt: old, duplicate: true });
-        // rate limit: 5/hour per ip+client (KV counter)
+        // rate limit: primary 15/hour per IP (防伪造 client 绕过) + 5/hour per ip+client
         const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
-        const rlKey = 'fb:rl:' + (await sha(ip + '|' + clean(body.client, 80))).slice(0, 32) + ':' + Math.floor(Date.now() / 3600000);
+        const hourSlot = Math.floor(Date.now() / 3600000);
+        const ipRlKey = 'fb:rl:ip:' + (await sha(ip)).slice(0, 32) + ':' + hourSlot;
+        const ipUsed = parseInt(await env.FB_KV.get(ipRlKey) || '0', 10) || 0;
+        if (ipUsed >= 15) return json({ ok: false, error: '这一小时反馈太多次啦，稍后再发' }, 429);
+        const rlKey = 'fb:rl:' + (await sha(ip + '|' + clean(body.client, 80))).slice(0, 32) + ':' + hourSlot;
         const used = parseInt(await env.FB_KV.get(rlKey) || '0', 10) || 0;
         if (used >= 5) return json({ ok: false, error: '这一小时反馈太多次啦，稍后再发' }, 429);
         let rc = '';
@@ -95,31 +124,41 @@ export default {
           page: clean(body.page, 40), screen: clean(body.screen, 30),
           status: 'unread', reply: '', messages: [{ role: 'player', content, at: Date.now() }], updated: Date.now(), queryHash: await sha(queryKey)
         };
-        await env.FB_KV.put('fb:item:' + rc, JSON.stringify(rec));
+        await env.FB_KV.put('fb:item:' + rc, JSON.stringify(rec), { metadata: summaryOf(rec) });
         await upsertIndex(env, rec);
         await env.FB_KV.put(idemKey, rc, { expirationTtl: 86400 * 30 });
+        await env.FB_KV.put(ipRlKey, String(ipUsed + 1), { expirationTtl: 7200 });
         await env.FB_KV.put(rlKey, String(used + 1), { expirationTtl: 7200 });
         return json({ ok: true, receipt: rc });
       }
 
       const m = url.pathname.match(/^\/feedback\/(FB-[A-Z0-9]{6})$/);
       if (req.method === 'GET' && m) {
+        const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+        const qRlKey = 'fb:rl:q:' + (await sha(ip)).slice(0, 32) + ':' + Math.floor(Date.now() / 3600000);
+        const qUsed = parseInt(await env.FB_KV.get(qRlKey) || '0', 10) || 0;
+        if (qUsed >= 60) return json({ ok: false, error: '查询太频繁啦，稍后再试' }, 429);
+        await env.FB_KV.put(qRlKey, String(qUsed + 1), { expirationTtl: 7200 });
         const raw = await env.FB_KV.get('fb:item:' + m[1]);
         if (!raw) return json({ ok: false, error: '找不到这条反馈' }, 404);
         const rec = JSON.parse(raw);
-        if (rec.queryHash !== await sha(url.searchParams.get('key') || '')) return json({ ok: false, error: '查询密钥不对' }, 403);
+        const qKey = req.headers.get('X-Query-Key') || url.searchParams.get('key') || '';
+        if (!safeEqHash(rec.queryHash, await sha(qKey))) return json({ ok: false, error: '查询密钥不对' }, 403);
         const msgs = messagesOf(rec);
         const lastAuthor = [...msgs].reverse().find(x => x.role === 'author');
         return json({ ok: true, receipt: rec.receipt, status: rec.status, reply: lastAuthor ? lastAuthor.content : (rec.reply || ''), messages: msgs, created: rec.created, updated: rec.updated || rec.created });
       }
       const mr = url.pathname.match(/^\/feedback\/(FB-[A-Z0-9]{6})\/reply$/);
       if (req.method === 'POST' && mr) {
-        const body = await req.json().catch(() => null);
+        const parsed = await readJsonBody(req, 16384);
+        if (parsed.tooLarge) return json({ ok: false, error: '追评内容太大啦，请精简后再试' }, 413);
+        const body = parsed.body;
         if (!body) return json({ ok: false, error: '提交无效' }, 400);
         const raw = await env.FB_KV.get('fb:item:' + mr[1]);
         if (!raw) return json({ ok: false, error: '找不到这条反馈' }, 404);
         const rec = JSON.parse(raw);
-        if (rec.queryHash !== await sha(clean(body.key, 120))) return json({ ok: false, error: '查询密钥不对' }, 403);
+        const rKey = req.headers.get('X-Query-Key') || clean(body.key, 120);
+        if (!safeEqHash(rec.queryHash, await sha(rKey))) return json({ ok: false, error: '查询密钥不对' }, 403);
         const content = clean(body.content, 2000);
         if (content.length < 1) return json({ ok: false, error: '写一句再发' }, 400);
         rec.messages = messagesOf(rec);
@@ -134,17 +173,17 @@ export default {
         rec.messages.push({ role: 'player', content, at: Date.now() });
         if (idem) rec.idems = [...rec.idems.slice(-19), idem];
         rec.status = 'unread'; rec.updated = Date.now();
-        await env.FB_KV.put('fb:item:' + rec.receipt, JSON.stringify(rec));
+        await env.FB_KV.put('fb:item:' + rec.receipt, JSON.stringify(rec), { metadata: summaryOf(rec) });
         await upsertIndex(env, rec);
         await env.FB_KV.put(rlKey, String(used + 1), { expirationTtl: 7200 });
         return json({ ok: true, receipt: rec.receipt, messages: rec.messages, status: rec.status, updated: rec.updated });
       }
 
       if (url.pathname === '/' && req.method === 'GET') {
-        return new Response(landingHtml(), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+        return new Response(landingHtml(), { headers: htmlSecHeaders });
       }
       if (url.pathname === '/admin' && req.method === 'GET') {
-        return new Response(adminHtml(), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+        return new Response(adminHtml(), { headers: htmlSecHeaders });
       }
       if (url.pathname.startsWith('/admin/api/')) {
         const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
@@ -192,7 +231,7 @@ export default {
           if (replyText) { rec.messages.push({ role: 'author', content: replyText, at: Date.now() }); rec.reply = replyText; rec.updated = Date.now(); }
           rec.status = ['unread', 'seen', 'fixed', 'replied'].includes(body.status) ? body.status : (replyText ? 'replied' : rec.status);
           if (adminIdem) rec.adminIdems = [...rec.adminIdems.slice(-19), adminIdem];
-          await env.FB_KV.put('fb:item:' + rec.receipt, JSON.stringify(rec));
+          await env.FB_KV.put('fb:item:' + rec.receipt, JSON.stringify(rec), { metadata: summaryOf(rec) });
           await upsertIndex(env, rec);
           return adminJson({ ok: true });
         }
